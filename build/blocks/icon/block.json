@@ -1,0 +1,65 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/icon",
+  "title": "Icon",
+  "category": "flexify-blocks",
+  "icon": "star-filled",
+  "parent": [
+    "flexify-blocks/icons"
+  ],
+  "description": "A single icon, can be used inside the Icons block.",
+  "attributes": {
+    "blockID": {
+      "type": "string"
+    },
+    "visiblityDesktop": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityTablet": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityMobile": {
+      "type": "boolean",
+      "default": false
+    },
+    "enableLink": {
+      "type": "boolean",
+      "default": false
+    },
+    "iconLink": {
+      "type": "object",
+      "default": {
+        "url": "",
+        "target": "",
+        "noFollow": false
+      }
+    },
+    "dynamicLink": {
+      "type": "object",
+      "default": {
+        "enable": false,
+        "type": ""
+      }
+    }
+  },
+  "supports": {
+    "html": true,
+    "align": [
+      "center",
+      "wide",
+      "full"
+    ]
+  },
+  "textdomain": "flexify-blocks",
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php",
+  "usesContext": [
+    "postId",
+    "postType"
+  ]
+}

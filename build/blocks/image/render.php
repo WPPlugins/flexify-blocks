@@ -1,0 +1,117 @@
+<?php
+
+use FlexifyBlocks\DynamicContent\DynamicImageResolver;
+use FlexifyBlocks\DynamicContent\DynamicLinkResolver;
+
+/** @var array    $attributes Block attributes. */
+/** @var string   $content    Saved markup for a static block. */
+/** @var WP_Block $block      Block instance with post context. */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+$flbl_dynamic_image = is_array( $attributes['dynamicImg'] ?? null ) ? $attributes['dynamicImg'] : array();
+$flbl_dynamic_link  = is_array( $attributes['dynamicLink'] ?? null ) ? $attributes['dynamicLink'] : array();
+$flbl_image_link    = is_array( $attributes['ImageLink'] ?? null ) ? $attributes['ImageLink'] : array();
+$flbl_has_dynamic_image = true === ( $flbl_dynamic_image['enable'] ?? false );
+$flbl_has_dynamic_link  = ! empty( $attributes['enableLink'] ) && true === ( $flbl_dynamic_link['enable'] ?? false );
+
+// Static markup is already complete in save.js.
+if ( ! $flbl_has_dynamic_image && ! $flbl_has_dynamic_link ) {
+	echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Saved block markup.
+	return;
+}
+
+$flbl_post_id = isset( $block->context['postId'] ) ? (int) $block->context['postId'] : (int) get_the_ID();
+$flbl_post    = $flbl_post_id ? get_post( $flbl_post_id ) : null;
+
+if ( $flbl_has_dynamic_image ) {
+	$flbl_image = DynamicImageResolver::resolve( $flbl_dynamic_image, $flbl_post );
+} else {
+	$flbl_image      = is_array( $attributes['image'] ?? null ) ? $attributes['image'] : array();
+	$flbl_image_size = isset( $attributes['imageSize'] ) ? (string) $attributes['imageSize'] : 'full';
+	$flbl_sizes       = isset( $flbl_image['sizes'] ) && is_array( $flbl_image['sizes'] ) ? $flbl_image['sizes'] : array();
+	$flbl_selected    = isset( $flbl_sizes[ $flbl_image_size ] ) && is_array( $flbl_sizes[ $flbl_image_size ] )
+		? $flbl_sizes[ $flbl_image_size ]
+		: array();
+	$flbl_image['url'] = $flbl_selected['url'] ?? $flbl_image['url'] ?? '';
+	$flbl_image['alt'] = $flbl_image['alt'] ?? '';
+}
+
+$flbl_image_url = isset( $flbl_image['url'] ) && is_string( $flbl_image['url'] ) ? $flbl_image['url'] : '';
+if ( '' === $flbl_image_url ) {
+	return;
+}
+
+$flbl_link_url = '';
+if ( ! empty( $attributes['enableLink'] ) ) {
+	if ( $flbl_has_dynamic_link ) {
+		$flbl_link_url = DynamicLinkResolver::resolve( $flbl_dynamic_link, $flbl_post );
+	} else {
+		$flbl_link_url = (string) ( $flbl_image_link['url'] ?? '' );
+	}
+}
+
+$flbl_link_target = (string) ( $flbl_image_link['target'] ?? '' );
+$flbl_nofollow    = ! empty( $flbl_image_link['noFollow'] );
+$flbl_rel = array();
+if ( $flbl_nofollow ) {
+	$flbl_rel[] = 'nofollow';
+}
+if ( '_blank' === $flbl_link_target ) {
+	$flbl_rel[] = 'noopener';
+}
+
+$flbl_image_attributes = sprintf(
+	'<img src="%1$s" alt="%2$s"%3$s%4$s />',
+	esc_url( $flbl_image_url ),
+	esc_attr( (string) ( $flbl_image['alt'] ?? '' ) ),
+	! empty( $flbl_image['srcset'] ) ? ' srcset="' . esc_attr( $flbl_image['srcset'] ) . '"' : '',
+	! empty( $flbl_image['width'] ) && ! empty( $flbl_image['height'] )
+		? ' width="' . esc_attr( (string) $flbl_image['width'] ) . '" height="' . esc_attr( (string) $flbl_image['height'] ) . '"'
+		: ''
+);
+
+if ( '' !== $flbl_link_url ) {
+	$flbl_image_attributes = sprintf(
+		'<a href="%1$s"%2$s%3$s>%4$s</a>',
+		esc_url( $flbl_link_url ),
+		'_blank' === $flbl_link_target ? ' target="_blank"' : '',
+		$flbl_rel ? ' rel="' . esc_attr( implode( ' ', $flbl_rel ) ) . '"' : '',
+		$flbl_image_attributes
+	);
+}
+
+$flbl_hover_effect = sanitize_html_class( (string) ( $attributes['hoverEffects'] ?? 'none' ) );
+$flbl_inner        = '<div class="flbl-image-wrap flbl-' . esc_attr( $flbl_hover_effect ) . '">';
+$flbl_inner       .= '<div class="flbl-image-inner">' . $flbl_image_attributes . '</div>';
+$flbl_inner       .= '<div class="flbl-image-caption-wrap">';
+if ( ! empty( $attributes['enableCaption'] ) ) {
+	$flbl_inner .= '<figcaption class="flbl-image-caption">' . wp_kses_post( (string) ( $attributes['imageCaption'] ?? '' ) ) . '</figcaption>';
+}
+$flbl_inner .= '</div></div>';
+
+$flbl_classes = array( 'flbl-image' );
+if ( ! empty( $attributes['blockID'] ) ) {
+	$flbl_classes[] = sanitize_html_class( (string) $attributes['blockID'] );
+}
+if ( isset( $attributes['cssClasses'] ) && is_string( $attributes['cssClasses'] ) ) {
+	$flbl_classes[] = trim( wp_strip_all_tags( $attributes['cssClasses'] ) );
+}
+foreach ( array( 'Desktop', 'Tablet', 'Mobile' ) as $flbl_device ) {
+	if ( ! empty( $attributes[ 'visiblity' . $flbl_device ] ) ) {
+		$flbl_classes[] = 'hide-in-' . strtolower( $flbl_device );
+	}
+}
+
+$flbl_wrapper_args = array( 'class' => implode( ' ', $flbl_classes ) );
+if ( isset( $attributes['cssId'] ) && is_string( $attributes['cssId'] ) && '' !== $attributes['cssId'] ) {
+	$flbl_wrapper_args['id'] = $attributes['cssId'];
+}
+$flbl_wrapper_attributes = get_block_wrapper_attributes( $flbl_wrapper_args );
+printf(
+	'<div %1$s>%2$s</div>',
+	$flbl_wrapper_attributes, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Generated by get_block_wrapper_attributes(), which escapes the wrapper attributes.
+	$flbl_inner // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Image/link attributes are escaped and caption HTML is filtered with wp_kses_post().
+);

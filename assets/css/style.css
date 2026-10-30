@@ -1,0 +1,20 @@
+*{
+  margin: 0;
+  padding: 0;
+}
+li{
+  list-style: none;
+}
+ul{
+  margin: 0;
+  padding: 0;
+}
+a[href=""], a:not([href]) {
+  cursor: default;
+}
+img, svg {
+  vertical-align: middle;
+}
+.block-editor-block-list__layout [class*=wp-block-flexify-] * {
+  box-sizing: border-box;
+}

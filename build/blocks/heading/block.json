@@ -1,0 +1,76 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/heading",
+  "title": "Heading",
+  "category": "flexify-blocks",
+  "supports": {
+    "align": [
+      "center",
+      "wide",
+      "full"
+    ]
+  },
+  "icon": "editor-paragraph",
+  "description": "A custom heading block.",
+  "keywords": [
+    "heading",
+    "flexify",
+    "advanced heading",
+    "flexify blocks heading",
+    "blocks heading",
+    "heading blocks"
+  ],
+  "attributes": {
+    "blockID": {
+      "type": "string"
+    },
+    "dynamicContent": {
+      "type": "object",
+      "default": {
+        "enable": false,
+        "type": ""
+      }
+    },
+    "dynamicLink": {
+      "type": "object",
+      "default": {
+        "enable": false,
+        "type": ""
+      }
+    },
+    "heading": {
+      "type": "string",
+      "default": "Add Your Heading Text."
+    },
+    "headingTag": {
+      "type": "string",
+      "default": "h2"
+    },
+    "enableLink": {
+      "type": "boolean",
+      "default": false
+    },
+    "headingLink": {
+      "type": "object",
+      "default": {
+        "url": "",
+        "target": "",
+        "noFollow": false
+      }
+    }
+  },
+  "example": {
+    "preview": true
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": [
+    "file:./index.css"
+  ],
+  "style": "file:./style-index.css",
+  "render": "file:./render.php",
+  "usesContext": [
+    "postId",
+    "postType"
+  ]
+}

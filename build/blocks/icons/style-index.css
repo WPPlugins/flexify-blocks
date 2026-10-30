@@ -1,0 +1,1 @@
+.flbl-icons{align-items:center;display:flex;gap:10px;position:relative}.flbl-icons.flbl-has-overlay:before{content:"";inset:0;position:absolute;z-index:0}.flbl-icons .flbl-icon-svg{transition:border .3s ease,background .3s ease}.flbl-icons .flbl-icon svg{transition:transform .3s ease,fill .3s ease}

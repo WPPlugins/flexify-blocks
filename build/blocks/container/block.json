@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/container",
+  "title": "Container",
+  "category": "flexify-blocks",
+  "description": "A flexible container block.",
+  "keywords": [
+    "container",
+    "section",
+    "column",
+    "row",
+    "grid",
+    "flex",
+    "layout",
+    "flexify"
+  ],
+  "supports": {
+    "align": [
+      "wide",
+      "full"
+    ],
+    "html": false,
+    "customClassName": false
+  },
+  "example": {
+    "preview": true
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": [
+    "file:./index.css"
+  ],
+  "style": "file:./style-index.css",
+  "viewScript": "file:./view.js"
+}

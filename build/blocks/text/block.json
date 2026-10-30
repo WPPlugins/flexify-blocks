@@ -1,0 +1,75 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/text",
+  "title": "Text",
+  "category": "flexify-blocks",
+  "supports": {
+    "align": [
+      "center",
+      "wide",
+      "full"
+    ]
+  },
+  "description": "Add and style text block with optional dynamic content",
+  "keywords": [
+    "text",
+    "paragraph",
+    "flexify",
+    "advanced paragraph",
+    "flexify text block"
+  ],
+  "attributes": {
+    "blockID": {
+      "type": "string"
+    },
+    "dynamicContent": {
+      "type": "object",
+      "default": {
+        "enable": false,
+        "type": ""
+      }
+    },
+    "dynamicLink": {
+      "type": "object",
+      "default": {
+        "enable": false,
+        "type": ""
+      }
+    },
+    "text": {
+      "type": "string",
+      "default": "Write, style, and structure your content easily with flexify's text block."
+    },
+    "textTag": {
+      "type": "string",
+      "default": "p"
+    },
+    "enableLink": {
+      "type": "boolean",
+      "default": false
+    },
+    "textLink": {
+      "type": "object",
+      "default": {
+        "url": "",
+        "target": "",
+        "noFollow": false
+      }
+    }
+  },
+  "example": {
+    "preview": true
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": [
+    "file:./index.css"
+  ],
+  "style": "file:./style-index.css",
+  "viewScript": "file:./view.js",
+  "render": "file:./render.php",
+  "usesContext": [
+    "postId",
+    "postType"
+  ]
+}

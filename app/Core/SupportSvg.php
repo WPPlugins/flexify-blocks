@@ -192,7 +192,32 @@ class SupportSvg {
 			return '';
 		}
 
-		return wp_kses( $clean, $this->allowedSvgTags() );
+		// KSES has its own CSS property list. Extend it only during this SVG
+		// sanitization pass so the safe SVG presentation styles above survive.
+		add_filter( 'safe_style_css', array( $this, 'allowSafeSvgStyleProperties' ) );
+		try {
+			return wp_kses( $clean, $this->allowedSvgTags() );
+		} finally {
+			remove_filter( 'safe_style_css', array( $this, 'allowSafeSvgStyleProperties' ) );
+		}
+	}
+
+	/** Allow SVG CSS properties already validated by this class through KSES. */
+	public function allowSafeSvgStyleProperties( $properties ) {
+		if ( ! is_array( $properties ) ) {
+			return $properties;
+		}
+
+		$svg_properties = array(
+			'color', 'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width',
+			'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray',
+			'stroke-dashoffset', 'stroke-opacity', 'clip-rule', 'clip-path', 'mask',
+			'opacity', 'transform', 'transform-origin', 'vector-effect', 'paint-order',
+			'shape-rendering', 'color-rendering', 'display', 'visibility', 'overflow',
+			'stop-color', 'stop-opacity',
+		);
+
+		return array_values( array_unique( array_merge( $properties, $svg_properties ) ) );
 	}
 
 	/**
@@ -281,6 +306,16 @@ class SupportSvg {
 			return true;
 		}
 
+		if ( 'style' === $name ) {
+			$safe_style = $this->sanitizeStyleAttribute( $element, $attribute->value );
+			if ( '' === $safe_style ) {
+				return true;
+			}
+
+			$element->setAttribute( 'style', $safe_style );
+			return false;
+		}
+
 		if ( 'id' === $name && ! preg_match( '/^[A-Za-z_][A-Za-z0-9_.:-]*$/D', $attribute->value ) ) {
 			return true;
 		}
@@ -295,6 +330,73 @@ class SupportSvg {
 		}
 
 		return false;
+	}
+
+	/** Keep safe SVG presentation declarations and drop unsupported CSS. */
+	private function sanitizeStyleAttribute( \DOMElement $element, string $style ): string {
+		$safe_properties = array(
+			'color', 'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width',
+			'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray',
+			'stroke-dashoffset', 'stroke-opacity', 'clip-rule', 'clip-path', 'mask',
+			'opacity', 'transform', 'transform-origin', 'vector-effect', 'paint-order',
+			'shape-rendering', 'color-rendering', 'display', 'visibility', 'overflow',
+			'stop-color', 'stop-opacity',
+		);
+		$safe_functions = array(
+			'rgb', 'rgba', 'hsl', 'hsla',
+			'matrix', 'translate', 'translatex', 'translatey', 'translatez', 'translate3d',
+			'scale', 'scalex', 'scaley', 'scalez', 'scale3d',
+			'rotate', 'rotatex', 'rotatey', 'rotatez', 'rotate3d',
+			'skew', 'skewx', 'skewy', 'url',
+		);
+		$declarations = array();
+
+		foreach ( explode( ';', $style ) as $declaration ) {
+			$separator = strpos( $declaration, ':' );
+			if ( false === $separator || 0 === $separator ) {
+				continue;
+			}
+
+			$property = strtolower( trim( substr( $declaration, 0, $separator ) ) );
+			$value    = trim( substr( $declaration, $separator + 1 ) );
+			if (
+				! in_array( $property, $safe_properties, true ) ||
+				'' === $value ||
+				strlen( $value ) > 256 ||
+				! preg_match( '/^[a-zA-Z0-9#(),.%+\-\/\s]+$/D', $value )
+			) {
+				continue;
+			}
+
+			$normalized = preg_replace( '/[\x00-\x20]+/', '', $value );
+			if ( preg_match( '/javascript:|data:/i', $normalized ) ) {
+				continue;
+			}
+
+			if ( preg_match_all( '/([a-z][a-z0-9-]*)\s*\(/i', $value, $function_matches ) ) {
+				$has_unsafe_function = false;
+				foreach ( $function_matches[1] as $function_name ) {
+					if ( ! in_array( strtolower( $function_name ), $safe_functions, true ) ) {
+						$has_unsafe_function = true;
+						break;
+					}
+				}
+				if ( $has_unsafe_function ) {
+					continue;
+				}
+			}
+
+			if (
+				preg_match( '/url\s*\(/i', $value ) &&
+				! $this->isSafeLocalReference( $element, $property, $normalized )
+			) {
+				continue;
+			}
+
+			$declarations[] = $property . ':' . $value;
+		}
+
+		return implode( ';', $declarations );
 	}
 
 	/** Permit only same-document references to the matching safe definition. */
@@ -338,7 +440,7 @@ class SupportSvg {
 
 	/**
 	 * Let basic SVG markup through wp_kses_post() so icon blocks render.
-	 * Only shapes and presentation attributes. No script, links or styles.
+	 * Only shapes, safe presentation attributes, and sanitized inline styles.
 	 */
 	public function allowSvgInPosts( array $tags, string $context ): array {
 		if ( 'post' !== $context ) {
@@ -358,6 +460,7 @@ class SupportSvg {
 	private function allowedSvgTags(): array {
 		$common = array(
 			'class'           => true,
+			'style'           => true,
 			'fill'            => true,
 			'fill-rule'       => true,
 			'clip-rule'       => true,
@@ -397,11 +500,11 @@ class SupportSvg {
 			'polyline'       => array_merge( $common, array( 'points' => true ) ),
 			'polygon'        => array_merge( $common, array( 'points' => true ) ),
 			'defs'           => array(),
-			'lineargradient' => array( 'id' => true, 'gradientunits' => true, 'x1' => true, 'y1' => true, 'x2' => true, 'y2' => true, 'gradienttransform' => true, 'spreadmethod' => true ),
-			'radialgradient' => array( 'id' => true, 'gradientunits' => true, 'cx' => true, 'cy' => true, 'r' => true, 'fx' => true, 'fy' => true, 'fr' => true, 'gradienttransform' => true, 'spreadmethod' => true ),
-			'stop'           => array( 'offset' => true, 'stop-color' => true, 'stop-opacity' => true ),
-			'clippath'       => array( 'id' => true, 'clippathunits' => true, 'transform' => true ),
-			'mask'           => array( 'id' => true, 'maskunits' => true, 'maskcontentunits' => true, 'x' => true, 'y' => true, 'width' => true, 'height' => true ),
+			'lineargradient' => array( 'style' => true, 'id' => true, 'gradientunits' => true, 'x1' => true, 'y1' => true, 'x2' => true, 'y2' => true, 'gradienttransform' => true, 'spreadmethod' => true ),
+			'radialgradient' => array( 'style' => true, 'id' => true, 'gradientunits' => true, 'cx' => true, 'cy' => true, 'r' => true, 'fx' => true, 'fy' => true, 'fr' => true, 'gradienttransform' => true, 'spreadmethod' => true ),
+			'stop'           => array( 'style' => true, 'offset' => true, 'stop-color' => true, 'stop-opacity' => true ),
+			'clippath'       => array( 'style' => true, 'id' => true, 'clippathunits' => true, 'transform' => true ),
+			'mask'           => array( 'style' => true, 'id' => true, 'maskunits' => true, 'maskcontentunits' => true, 'x' => true, 'y' => true, 'width' => true, 'height' => true ),
 			'title'          => array(),
 			'desc'           => array(),
 		);

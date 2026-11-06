@@ -5,6 +5,77 @@
   "title": "Image",
   "category": "flexify-blocks",
   "description": "A custom advanced image block.",
+  "attributes": {
+    "blockID": {
+      "type": "string"
+    },
+    "dynamicImg": {
+      "type": "object",
+      "default": {
+        "enable": false,
+        "type": "",
+        "source": "current_post"
+      }
+    },
+    "dynamicLink": {
+      "type": "object",
+      "default": {
+        "enable": false,
+        "type": "",
+        "source": "current_post"
+      }
+    },
+    "image": {
+      "type": "object",
+      "default": {}
+    },
+    "imageSize": {
+      "type": "string",
+      "default": "full"
+    },
+    "enableLink": {
+      "type": "boolean",
+      "default": false
+    },
+    "ImageLink": {
+      "type": "object",
+      "default": {
+        "url": "",
+        "target": "",
+        "noFollow": false
+      }
+    },
+    "hoverEffects": {
+      "type": "string",
+      "default": "none"
+    },
+    "enableCaption": {
+      "type": "boolean",
+      "default": false
+    },
+    "imageCaption": {
+      "type": "string",
+      "default": "Image Caption"
+    },
+    "cssClasses": {
+      "type": "string"
+    },
+    "cssId": {
+      "type": "string"
+    },
+    "visiblityDesktop": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityTablet": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityMobile": {
+      "type": "boolean",
+      "default": false
+    }
+  },
   "supports": {
     "html": false,
     "align": [

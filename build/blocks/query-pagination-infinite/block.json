@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/query-pagination-infinite",
+  "title": "Infinite Scroll",
+  "category": "flexify-blocks",
+  "ancestor": [
+    "flexify-blocks/query-pagination"
+  ],
+  "description": "Loads the next page automatically when the visitor scrolls near the end. The link stays available for keyboard and no-JS visitors.",
+  "keywords": [
+    "infinite",
+    "scroll",
+    "endless",
+    "ajax"
+  ],
+  "textdomain": "flexify-blocks",
+  "attributes": {
+    "label": {
+      "type": "string"
+    }
+  },
+  "usesContext": [
+    "queryId",
+    "flexify-blocks/queryId"
+  ],
+  "supports": {
+    "anchor": true,
+    "reusable": false,
+    "html": false,
+    "color": {
+      "gradients": true,
+      "text": false
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/query-pagination-numbers",
+  "title": "Page Numbers",
+  "category": "flexify-blocks",
+  "ancestor": [
+    "flexify-blocks/query-pagination"
+  ],
+  "description": "A list of page numbers with the current page highlighted.",
+  "textdomain": "flexify-blocks",
+  "attributes": {
+    "midSize": {
+      "type": "number",
+      "default": 1
+    }
+  },
+  "usesContext": [
+    "queryId",
+    "flexify-blocks/queryId"
+  ],
+  "supports": {
+    "anchor": true,
+    "reusable": false,
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

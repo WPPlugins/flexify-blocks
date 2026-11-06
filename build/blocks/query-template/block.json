@@ -1,0 +1,140 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/query-template",
+  "title": "Query Template",
+  "category": "flexify-blocks",
+  "ancestor": [
+    "flexify-blocks/query-loop"
+  ],
+  "description": "Design the item once – it is repeated for every post of the query. Core dynamic blocks (Post Title, Featured Image, Excerpt …) and your own Flexify blocks read the post from block context.",
+  "textdomain": "flexify-blocks",
+  "attributes": {
+    "layoutType": {
+      "type": "string",
+      "default": "grid"
+    },
+    "columns": {
+      "type": "object",
+      "default": {
+        "desktop": {
+          "val": 3,
+          "unit": ""
+        },
+        "tablet": {
+          "val": 2,
+          "unit": ""
+        },
+        "mobile": {
+          "val": 1,
+          "unit": ""
+        },
+        "resOption": "Desktop"
+      }
+    },
+    "minWidth": {
+      "type": "object",
+      "default": {
+        "desktop": {
+          "val": 260,
+          "unit": "px"
+        },
+        "tablet": {
+          "val": "",
+          "unit": "px"
+        },
+        "mobile": {
+          "val": "",
+          "unit": "px"
+        },
+        "resOption": "Desktop"
+      }
+    },
+    "gapX": {
+      "type": "object",
+      "default": {
+        "desktop": {
+          "val": 1.5,
+          "unit": "rem"
+        },
+        "tablet": {
+          "val": "",
+          "unit": "rem"
+        },
+        "mobile": {
+          "val": "",
+          "unit": "rem"
+        },
+        "resOption": "Desktop"
+      }
+    },
+    "gapY": {
+      "type": "object",
+      "default": {
+        "desktop": {
+          "val": 1.5,
+          "unit": "rem"
+        },
+        "tablet": {
+          "val": "",
+          "unit": "rem"
+        },
+        "mobile": {
+          "val": "",
+          "unit": "rem"
+        },
+        "resOption": "Desktop"
+      }
+    },
+    "equalHeight": {
+      "type": "boolean",
+      "default": false
+    },
+    "blockID": {
+      "type": "string",
+      "default": ""
+    },
+    "cssId": {
+      "type": "string",
+      "default": ""
+    },
+    "cssClasses": {
+      "type": "string",
+      "default": ""
+    },
+    "backgroundOverlay": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityDesktop": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityTablet": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityMobile": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "usesContext": [
+    "queryId",
+    "flexify-blocks/queryId",
+    "flexify-blocks/query",
+    "flexify-blocks/pagination",
+    "postId",
+    "postType",
+    "templateSlug",
+    "flexify-blocks/postId",
+    "flexify-blocks/postType"
+  ],
+  "supports": {
+    "anchor": true,
+    "reusable": false,
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

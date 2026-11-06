@@ -100,11 +100,51 @@ class RestApi {
     
     /** Register the document-level block styles save endpoint. */
     private function register_block_styles_endpoint() {
+        // Legacy single-document endpoint (kept for backward compatibility).
         register_rest_route($this->get_namespace(), '/update-optimized-block-css-file', array(
             'methods' => 'POST',
             'callback' => array(\FlexifyBlocks\Core\BlockStyleManager::class, 'compile_post_styles_with_cleanup'),
             'permission_callback' => array($this, 'save_block_styles_permission_check'),
         ));
+
+        // Batch endpoint: one request saves every entity the editor just saved.
+        register_rest_route($this->get_namespace(), '/update-optimized-block-css-files', array(
+            'methods' => 'POST',
+            'callback' => array(\FlexifyBlocks\Core\BlockStyleManager::class, 'compile_documents_batch'),
+            'permission_callback' => array($this, 'save_block_styles_batch_permission_check'),
+            'args' => array(
+                'documents' => array(
+                    'required' => true,
+                    'type' => 'array',
+                ),
+            ),
+        ));
+    }
+
+    /**
+     * Coarse permission check for the batch endpoint. Each document is checked
+     * against its own post (edit_post / edit_theme_options) inside the handler.
+     *
+     * @return bool|WP_Error
+     */
+    public function save_block_styles_batch_permission_check() {
+        if (!is_user_logged_in()) {
+            return new \WP_Error(
+                'rest_unauthorized',
+                'You must be logged in to save block styles.',
+                array('status' => 401)
+            );
+        }
+
+        if (!current_user_can('edit_posts') && !current_user_can('edit_theme_options')) {
+            return new \WP_Error(
+                'rest_forbidden',
+                'You do not have permission to save block styles.',
+                array('status' => 403)
+            );
+        }
+
+        return true;
     }
     
     /**

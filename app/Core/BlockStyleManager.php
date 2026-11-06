@@ -10,6 +10,10 @@ class BlockStyleManager {
 
     /** Maximum CSS accepted by the compilation endpoint (1 MiB). */
     private const MAX_CSS_BYTES = 1572864;
+    /** Maximum documents accepted by one batch request. */
+    private const MAX_BATCH_DOCUMENTS = 25;
+    /** Maximum combined CSS accepted by one batch request (4 MiB). */
+    private const MAX_BATCH_BYTES = 4194304;
     private static $last_save_error = '';
     private const REFERENCED_POST_TYPES = [
         'core/block'      => 'wp_block',
@@ -74,6 +78,146 @@ class BlockStyleManager {
             ],
             200
         );
+    }
+
+    /**
+     * Save CSS for several editor entities in one request.
+     *
+     * The Site Editor saves a template, template parts and patterns together, so
+     * the editor sends one document per saved entity. Each document identifies
+     * its entity by type and ID: a numeric post ID for posts, pages and synced
+     * patterns, or a "theme//slug" ID for templates and template parts.
+     *
+     * @param \WP_REST_Request $request REST request with a `documents` array.
+     * @return \WP_REST_Response|\WP_Error
+     */
+    public static function compile_documents_batch( $request ) {
+        $documents = $request->get_param( 'documents' );
+        if ( ! is_array( $documents ) || empty( $documents ) ) {
+            return new \WP_Error( 'invalid_documents', 'Provide at least one document.', [ 'status' => 400 ] );
+        }
+
+        if ( count( $documents ) > self::MAX_BATCH_DOCUMENTS ) {
+            return new \WP_Error( 'too_many_documents', 'Too many documents in one request.', [ 'status' => 400 ] );
+        }
+
+        $total_bytes = 0;
+        foreach ( $documents as $document ) {
+            if ( is_array( $document ) && isset( $document['css'] ) && is_string( $document['css'] ) ) {
+                $total_bytes += strlen( $document['css'] );
+            }
+        }
+        if ( $total_bytes > self::MAX_BATCH_BYTES ) {
+            return new \WP_Error( 'css_too_large', 'CSS content is too large.', [ 'status' => 413 ] );
+        }
+
+        $results = [];
+        $all_ok  = true;
+        foreach ( $documents as $document ) {
+            $result = self::compile_single_document( is_array( $document ) ? $document : [] );
+            if ( empty( $result['success'] ) ) {
+                $all_ok = false;
+            }
+            $results[] = $result;
+        }
+
+        return new \WP_REST_Response( [ 'success' => $all_ok, 'results' => $results ], 200 );
+    }
+
+    /** Validate and save one document of a batch request. */
+    private static function compile_single_document( array $document ) {
+        $entity_type = isset( $document['entity_type'] ) && is_string( $document['entity_type'] )
+            ? sanitize_key( $document['entity_type'] )
+            : '';
+        $entity_id   = isset( $document['entity_id'] ) && is_scalar( $document['entity_id'] )
+            ? sanitize_text_field( (string) $document['entity_id'] )
+            : '';
+
+        $result = [
+            'entity_type' => $entity_type,
+            'entity_id'   => $entity_id,
+            'success'     => false,
+            'code'        => '',
+            'message'     => '',
+        ];
+
+        if ( ! isset( $document['css'] ) || ! is_string( $document['css'] ) ) {
+            $result['code']    = 'invalid_css';
+            $result['message'] = 'CSS content must be a string.';
+            return $result;
+        }
+
+        if ( strlen( $document['css'] ) > self::MAX_CSS_BYTES ) {
+            $result['code']    = 'css_too_large';
+            $result['message'] = 'CSS content cannot exceed 1 MiB.';
+            return $result;
+        }
+
+        $post_id = self::resolve_entity_post_id( $entity_type, $entity_id );
+        if ( ! $post_id ) {
+            // A theme-file template/part that was never saved has no database post yet.
+            $result['code']    = 'entity_not_saved';
+            $result['message'] = 'The entity has no saved post to attach styles to.';
+            return $result;
+        }
+
+        $post = get_post( $post_id );
+        if ( ! $post || 'trash' === $post->post_status || 'revision' === $post->post_type || wp_is_post_autosave( $post_id ) ) {
+            $result['code']    = 'invalid_post';
+            $result['message'] = 'Styles cannot be saved for this post.';
+            return $result;
+        }
+
+        if ( $post->post_type !== $entity_type ) {
+            $result['code']    = 'entity_mismatch';
+            $result['message'] = 'The entity type does not match the saved post.';
+            return $result;
+        }
+
+        if ( ! is_user_logged_in() || ! self::current_user_can_edit_styles( $post_id ) ) {
+            $result['code']    = 'rest_forbidden';
+            $result['message'] = 'You do not have permission to edit styles for this post.';
+            return $result;
+        }
+
+        self::$last_save_error = '';
+        if ( ! self::compile_post_styles( $post_id, $document['css'] ) ) {
+            $result['code']    = 'style_save_failed';
+            $result['message'] = self::$last_save_error ? self::$last_save_error : 'The save failed.';
+            return $result;
+        }
+
+        $result['success'] = true;
+        $result['post_id'] = $post_id;
+        return $result;
+    }
+
+    /**
+     * Resolve an editor entity to its database post ID.
+     *
+     * @param string $entity_type Post type (page, post, wp_template, wp_template_part, wp_block...).
+     * @param string $entity_id   Numeric ID, or "theme//slug" for templates and template parts.
+     * @return int Post ID, or 0 when the entity is not stored in the database.
+     */
+    private static function resolve_entity_post_id( $entity_type, $entity_id ) {
+        if ( '' === $entity_type || '' === $entity_id ) {
+            return 0;
+        }
+
+        if ( 1 === preg_match( '/^[1-9][0-9]*$/D', $entity_id ) ) {
+            return absint( $entity_id );
+        }
+
+        if (
+            in_array( $entity_type, [ 'wp_template', 'wp_template_part' ], true )
+            && false !== strpos( $entity_id, '//' )
+            && function_exists( 'get_block_template' )
+        ) {
+            $template = get_block_template( $entity_id, $entity_type );
+            return ( $template && ! empty( $template->wp_id ) ) ? absint( $template->wp_id ) : 0;
+        }
+
+        return 0;
     }
 
     /**
@@ -203,28 +347,33 @@ class BlockStyleManager {
 
     /** Collect the active FSE template and its referenced document IDs. */
     private static function collect_current_block_template_style_ids( &$post_ids ) {
-        if ( ! current_theme_supports( 'block-templates' ) || ! function_exists( 'get_block_template' ) ) {
+        if ( ! wp_is_block_theme() && ! current_theme_supports( 'block-templates' ) ) {
             return;
         }
 
         $template_id = $GLOBALS['_wp_current_template_id'] ?? '';
-        if ( ! is_string( $template_id ) || '' === $template_id ) {
-            return;
+        $content     = $GLOBALS['_wp_current_template_content'] ?? '';
+        $template    = null;
+
+        if ( is_string( $template_id ) && '' !== $template_id && function_exists( 'get_block_template' ) ) {
+            $template = get_block_template( $template_id, 'wp_template' );
         }
 
-        $template = get_block_template( $template_id, 'wp_template' );
-        if ( ! $template ) {
-            return;
-        }
-
-        if ( ! empty( $template->wp_id ) ) {
+        if ( $template && ! empty( $template->wp_id ) ) {
             self::add_style_post_id( $template->wp_id, $post_ids );
         }
 
-        $visited_entities = [ 'template:' . $template_id => true ];
-        if ( ! empty( $template->content ) ) {
-            self::collect_document_references( parse_blocks( $template->content ), $post_ids, $visited_entities );
+        // Prefer the stored template; fall back to the content WordPress resolved.
+        if ( $template && ! empty( $template->content ) ) {
+            $content = $template->content;
         }
+
+        if ( ! is_string( $content ) || '' === $content ) {
+            return;
+        }
+
+        $visited_entities = [ 'template:' . ( is_string( $template_id ) ? $template_id : '' ) => true ];
+        self::collect_document_references( parse_blocks( $content ), $post_ids, $visited_entities );
     }
 
     /** Resolve synced patterns, navigation entities, and template parts. */

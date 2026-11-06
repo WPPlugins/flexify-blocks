@@ -1,10 +1,10 @@
-=== Flexify Blocks ===
+=== Flexify Blocks & Addons for Gutenberg ===
 Contributors: wpflexify
 Tags: block editor, blocks, gutenberg blocks, dynamic content, wordpress blocks
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -12,7 +12,9 @@ Build responsive layouts and show dynamic post content with container, text, hea
 
 == Description ==
 
-Flexify Blocks adds seven blocks to the WordPress Block Editor for arranging page content, styling layouts, and displaying selected post and author information.
+Flexify Blocks adds blocks to the WordPress Block Editor for arranging page content, styling layouts, displaying dynamic post and author information, and querying posts.
+
+Use Advanced Query Loop to build custom, inherited, or hand-picked post queries. Filter results by post type, taxonomy, author, date, metadata, and related terms. Design repeated query items with responsive layouts, then add page numbers, Previous/Next links, Load More, or Infinite Scroll pagination.
 
 Use the Container block to organize core WordPress blocks and Flexify Blocks in nested layouts. Add Text, Heading, Image, Button, and Icon blocks for common page content. The Icons block groups Icon blocks together.
 
@@ -24,6 +26,8 @@ No additional WordPress plugin is required. Insert Flexify Blocks from the Block
 
 == Features ==
 
+* Advanced Query Loop: Query posts with custom, inherited, or hand-picked sources; filter results and display them with responsive layouts and pagination options.
+* Query layouts: Design repeated query items as a grid, auto layout, list, or masonry layout. Use Previous/Next, page numbers, Load More, or Infinite Scroll pagination.
 * Container layouts: Add nested content, use column layout presets, and adjust width, direction, wrapping, alignment, and gaps. Add a tilt, triangle, curve, wave, or arrow shape divider.
 * Text and headings: Add text or headings, choose the HTML tag, style typography, and optionally link the content.
 * Images: Choose an image size, add a caption or link, and use a featured image or author profile image dynamically.
@@ -38,7 +42,7 @@ No additional WordPress plugin is required. Insert Flexify Blocks from the Block
 
 1. In your WordPress dashboard, go to Plugins > Add New Plugin and search for Flexify Blocks. Select Install Now, then Activate.
 2. Create or edit a page or post using the WordPress Block Editor.
-3. Select the inserter (+), search for a block such as Container, Text, Heading, Image, Button, or Icons, and insert it.
+3. Select the inserter (+), search for a block such as Advanced Query Loop, Container, Text, Heading, Image, Button, or Icons, and insert it.
 4. To add an individual Icon block, first insert the Icons block, then add an Icon inside it. To create columns, insert a Container and choose a layout preset or add blocks inside it.
 5. Select a block and adjust its content and appearance in the settings sidebar.
 6. Preview the page at desktop, tablet, and mobile sizes, then publish or update it.
@@ -75,6 +79,10 @@ Yes, we provide support through WordPress.org forums for free version users.
 
 
 == Changelog ==
+
+= 1.1.0 =
+* New - Advanced Query Loop and its Query Template, Query No Results, and pagination blocks.
+* Fix - Ensure compatibility with Full Site Editing (FSE) theme templates, template parts, and patterns.
 
 = 1.0.1 =
 * Improve icon picker control.

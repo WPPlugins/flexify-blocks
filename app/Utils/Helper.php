@@ -102,7 +102,7 @@ class Helper {
         foreach ( $data as $key => $value ) {
 
             if ( is_array( $value ) ) {
-                $data[ sanitize_key( $key ) ] = recursive_sanitize_array( $value );
+                $data[ sanitize_key( $key ) ] = self::recursive_sanitize_array( $value );
             } else {
                 $data[ sanitize_key( $key ) ] = rest_sanitize_boolean( $value );
             }

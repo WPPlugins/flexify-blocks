@@ -89,6 +89,10 @@ final class DynamicImageResolver {
 
 	/** Use the manually selected fallback image when the post has no featured image. */
 	private static function fallback_image( array $config ) {
+		if ( array_key_exists( 'fallbackImage', $config ) && null === $config['fallbackImage'] ) {
+			return array();
+		}
+
 		$fallback = isset( $config['fallbackImage'] ) && is_array( $config['fallbackImage'] )
 			? $config['fallbackImage']
 			: array();
@@ -104,7 +108,21 @@ final class DynamicImageResolver {
 		$url      = $selected['url'] ?? $selected['source_url'] ?? $fallback['url'] ?? $fallback['source_url'] ?? '';
 
 		if ( ! is_string( $url ) || '' === $url ) {
-			return array();
+			$url = defined( 'FLBL_URL' )
+				? FLBL_URL . 'assets/images/placeholder.webp'
+				: '';
+			if ( '' === $url ) {
+				return array();
+			}
+
+			return array(
+				'id'     => null,
+				'url'    => esc_url_raw( $url ),
+				'alt'    => '',
+				'width'  => 1600,
+				'height' => 1200,
+				'source' => 'placeholder',
+			);
 		}
 
 		return array(

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/query-pagination-load-more",
+  "title": "Load More",
+  "category": "flexify-blocks",
+  "ancestor": [
+    "flexify-blocks/query-pagination"
+  ],
+  "description": "A button that adds the next page below the current items. Hidden on the last page.",
+  "keywords": [
+    "load more",
+    "button",
+    "ajax"
+  ],
+  "textdomain": "flexify-blocks",
+  "attributes": {
+    "label": {
+      "type": "string"
+    }
+  },
+  "usesContext": [
+    "queryId",
+    "flexify-blocks/queryId"
+  ],
+  "supports": {
+    "anchor": true,
+    "reusable": false,
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

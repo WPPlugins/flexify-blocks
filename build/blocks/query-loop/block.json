@@ -1,0 +1,149 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/query-loop",
+  "title": "Advanced Query Loop",
+  "category": "flexify-blocks",
+  "description": "Display posts of any post type with taxonomy, meta, date, related and dynamic filters, AJAX pagination and full layout control.",
+  "keywords": [
+    "query",
+    "loop",
+    "posts",
+    "grid",
+    "related",
+    "archive",
+    "cpt",
+    "flexify"
+  ],
+  "textdomain": "flexify-blocks",
+  "attributes": {
+    "align": {
+      "type": "string",
+      "default": "wide"
+    },
+    "blockID": {
+      "type": "string",
+      "default": ""
+    },
+    "cssId": {
+      "type": "string",
+      "default": ""
+    },
+    "cssClasses": {
+      "type": "string",
+      "default": ""
+    },
+    "visiblityDesktop": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityTablet": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityMobile": {
+      "type": "boolean",
+      "default": false
+    },
+    "backgroundOverlay": {
+      "type": "boolean",
+      "default": false
+    },
+    "queryId": {
+      "type": "number"
+    },
+    "tagName": {
+      "type": "string",
+      "default": "div"
+    },
+    "query": {
+      "type": "object",
+      "default": {
+        "source": "custom",
+        "postType": [
+          "post"
+        ],
+        "perPage": 6,
+        "offset": 0,
+        "pages": 0,
+        "orderBy": "date",
+        "order": "desc",
+        "orderMetaKey": "",
+        "orderBy2": "",
+        "order2": "desc",
+        "status": [
+          "publish"
+        ],
+        "sticky": "",
+        "include": [],
+        "exclude": [],
+        "excludeCurrent": false,
+        "avoidDuplicates": false,
+        "author": [],
+        "authorExclude": [],
+        "sameAuthor": false,
+        "search": "",
+        "searchFromUrl": false,
+        "parents": [],
+        "childrenOfCurrent": false,
+        "taxQuery": {
+          "include": {},
+          "exclude": {}
+        },
+        "taxOptions": {
+          "relation": "AND",
+          "includeChildren": false,
+          "matchAll": false
+        },
+        "related": {
+          "enabled": false,
+          "taxonomies": [],
+          "fallback": "none"
+        },
+        "format": [],
+        "metaQuery": {
+          "relation": "AND",
+          "rules": []
+        },
+        "dateQuery": {
+          "mode": "any",
+          "column": "post_date",
+          "value": 30,
+          "unit": "days",
+          "after": "",
+          "before": "",
+          "inclusive": true,
+          "period": "today"
+        },
+        "hasThumbnail": "",
+        "password": "",
+        "minComments": 0
+      }
+    }
+  },
+  "providesContext": {
+    "queryId": "queryId",
+    "flexify-blocks/queryId": "queryId",
+    "flexify-blocks/query": "query"
+  },
+  "usesContext": [
+    "postId",
+    "postType",
+    "templateSlug",
+    "flexify-blocks/postId",
+    "flexify-blocks/postType"
+  ],
+  "supports": {
+    "anchor": true,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css",
+  "viewScript": "file:./view.js",
+  "render": "file:./render.php"
+}

@@ -119,13 +119,13 @@ class BlockList {
             ],
 
             'query-loop' => [
-                'title'    => 'Query Loop',
+				'title'    => 'Advanced Query Loop',
                 'category' => 'content',
                 'package'  => 'free',
                 'icon'     => FLBL_URL . 'assets/icons/query-loop.svg',
                 'badge'    => 'free',
                 'enabled'  => true,
-                'complete' => false,
+				'complete' => true,
                 'child'    => false,
                 'docs'     => '',
                 'demo'     => '',

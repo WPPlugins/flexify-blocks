@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/query-no-results",
+  "title": "No Results",
+  "category": "flexify-blocks",
+  "ancestor": [
+    "flexify-blocks/query-loop"
+  ],
+  "description": "Content shown only when the query returns no posts.",
+  "textdomain": "flexify-blocks",
+  "attributes": {},
+  "usesContext": [
+    "queryId",
+    "flexify-blocks/queryId",
+    "flexify-blocks/query"
+  ],
+  "supports": {
+    "anchor": true,
+    "reusable": false,
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

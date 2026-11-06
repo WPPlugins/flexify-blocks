@@ -30,12 +30,13 @@ final class BlockLoader {
             wp_enqueue_script(
                 'flexify-editor',
                 FLBL_URL . 'build/editor.js',
-                ['wp-blocks', 'wp-block-editor', 'wp-element', 'wp-data', 'wp-core-data', 'wp-dom-ready', 'wp-api-fetch'],
+                ['wp-blocks', 'wp-block-editor', 'wp-editor', 'wp-element', 'wp-data', 'wp-core-data', 'wp-dom-ready', 'wp-api-fetch'],
                 filemtime( FLBL_DIR . 'build/editor.js' ),
                 true // Load script in the footer.
             );
             wp_localize_script( 'flexify-editor', 'flexifyBlocksData', [
                 'faIconsUrl' => FLBL_URL . 'assets/data/fa-icons.json',
+                'dynamicImagePlaceholderUrl' => FLBL_URL . 'assets/images/placeholder.webp',
             ] );
             wp_enqueue_style(
                 'flexify-editor',
@@ -65,6 +66,11 @@ final class BlockLoader {
 
 		if (!empty($blocks_list)) {
 			foreach ($blocks_list as $slug => $block) {
+				// The Query Loop module registers the parent and its required child blocks as one feature.
+				if ( 'query-loop' === $slug ) {
+					continue;
+				}
+
 				$complete = $block['complete'];
 				if (is_array($active_blocks) && !empty($active_blocks)) {
 					if (array_key_exists($slug, $active_blocks) && !$active_blocks[$slug]) {

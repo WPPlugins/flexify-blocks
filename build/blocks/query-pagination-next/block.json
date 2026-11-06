@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/query-pagination-next",
+  "title": "Next Page",
+  "category": "flexify-blocks",
+  "ancestor": [
+    "flexify-blocks/query-pagination"
+  ],
+  "description": "Link to the next page of the loop. Hidden on the last page.",
+  "textdomain": "flexify-blocks",
+  "attributes": {
+    "label": {
+      "type": "string"
+    }
+  },
+  "usesContext": [
+    "queryId",
+    "flexify-blocks/queryId",
+    "flexify-blocks/paginationArrow",
+    "flexify-blocks/showLabel"
+  ],
+  "supports": {
+    "anchor": true,
+    "reusable": false,
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

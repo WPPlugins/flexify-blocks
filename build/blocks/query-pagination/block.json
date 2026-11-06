@@ -1,0 +1,105 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/query-pagination",
+  "title": "Pagination",
+  "category": "flexify-blocks",
+  "ancestor": [
+    "flexify-blocks/query-loop"
+  ],
+  "description": "Pagination for the loop: Previous Page, Page Numbers, Next Page, Load More and Infinite Scroll. Add or remove the parts you need.",
+  "keywords": [
+    "pagination",
+    "paging",
+    "next",
+    "previous",
+    "load more",
+    "infinite scroll"
+  ],
+  "textdomain": "flexify-blocks",
+  "attributes": {
+    "blockID": {
+      "type": "string",
+      "default": ""
+    },
+    "cssId": {
+      "type": "string",
+      "default": ""
+    },
+    "cssClasses": {
+      "type": "string",
+      "default": ""
+    },
+    "visiblityDesktop": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityTablet": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityMobile": {
+      "type": "boolean",
+      "default": false
+    },
+    "backgroundOverlay": {
+      "type": "boolean",
+      "default": false
+    },
+    "paginationArrow": {
+      "type": "string",
+      "default": "chevron"
+    },
+    "showLabel": {
+      "type": "boolean",
+      "default": true
+    },
+    "ajax": {
+      "type": "boolean",
+      "default": true
+    },
+    "updateUrl": {
+      "type": "boolean",
+      "default": false
+    },
+    "scrollToTop": {
+      "type": "boolean",
+      "default": true
+    },
+    "paginationJustification": {
+      "type": "object"
+    },
+    "paginationOrientation": {
+      "type": "object"
+    }
+  },
+  "providesContext": {
+    "flexify-blocks/paginationArrow": "paginationArrow",
+    "flexify-blocks/showLabel": "showLabel"
+  },
+  "usesContext": [
+    "queryId",
+    "flexify-blocks/queryId",
+    "flexify-blocks/query"
+  ],
+  "supports": {
+    "anchor": true,
+    "reusable": false,
+    "html": false,
+    "layout": {
+      "allowSwitching": false,
+      "allowInheriting": false,
+      "allowEditing": false,
+      "allowJustification": false,
+      "allowOrientation": false,
+      "default": {
+        "type": "flex",
+        "justifyContent": "center",
+        "flexWrap": "wrap"
+      }
+    }
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "render": "file:./render.php"
+}

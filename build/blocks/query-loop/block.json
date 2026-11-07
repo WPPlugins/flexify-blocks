@@ -25,37 +25,6 @@
       "type": "string",
       "default": ""
     },
-    "cssId": {
-      "type": "string",
-      "default": ""
-    },
-    "cssClasses": {
-      "type": "string",
-      "default": ""
-    },
-    "visiblityDesktop": {
-      "type": "boolean",
-      "default": false
-    },
-    "visiblityTablet": {
-      "type": "boolean",
-      "default": false
-    },
-    "visiblityMobile": {
-      "type": "boolean",
-      "default": false
-    },
-    "backgroundOverlay": {
-      "type": "boolean",
-      "default": false
-    },
-    "queryId": {
-      "type": "number"
-    },
-    "tagName": {
-      "type": "string",
-      "default": "div"
-    },
     "query": {
       "type": "object",
       "default": {
@@ -119,6 +88,37 @@
         "password": "",
         "minComments": 0
       }
+    },
+    "cssId": {
+      "type": "string",
+      "default": ""
+    },
+    "cssClasses": {
+      "type": "string",
+      "default": ""
+    },
+    "visiblityDesktop": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityTablet": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityMobile": {
+      "type": "boolean",
+      "default": false
+    },
+    "backgroundOverlay": {
+      "type": "boolean",
+      "default": false
+    },
+    "queryId": {
+      "type": "number"
+    },
+    "tagName": {
+      "type": "string",
+      "default": "div"
     }
   },
   "providesContext": {

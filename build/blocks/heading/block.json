@@ -12,6 +12,7 @@
     ]
   },
   "description": "A custom heading block.",
+  "textdomain": "flexify-blocks",
   "keywords": [
     "heading",
     "flexify",

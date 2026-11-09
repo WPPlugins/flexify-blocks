@@ -4,7 +4,14 @@
   "name": "flexify-blocks/image",
   "title": "Image",
   "category": "flexify-blocks",
-  "description": "A custom advanced image block.",
+  "description": "Add an image with an optional caption, link, hover effect, or dynamic post image.",
+  "keywords": [
+    "image",
+    "picture",
+    "photo",
+    "featured image",
+    "dynamic image"
+  ],
   "attributes": {
     "blockID": {
       "type": "string"

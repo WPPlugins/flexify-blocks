@@ -8,6 +8,11 @@
     "flexify-blocks/icons"
   ],
   "description": "A single icon, can be used inside the Icons block.",
+  "keywords": [
+    "icon",
+    "symbol",
+    "svg"
+  ],
   "attributes": {
     "blockID": {
       "type": "string"

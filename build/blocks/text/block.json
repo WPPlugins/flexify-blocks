@@ -4,6 +4,7 @@
   "name": "flexify-blocks/text",
   "title": "Text",
   "category": "flexify-blocks",
+  "textdomain": "flexify-blocks",
   "supports": {
     "align": [
       "center",
@@ -11,7 +12,7 @@
       "full"
     ]
   },
-  "description": "Add and style text block with optional dynamic content",
+  "description": "Add styled text with optional dynamic post content and links.",
   "keywords": [
     "text",
     "paragraph",
@@ -49,6 +50,22 @@
       "type": "boolean",
       "default": false
     },
+    "enableDropCap": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityDesktop": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityTablet": {
+      "type": "boolean",
+      "default": false
+    },
+    "visiblityMobile": {
+      "type": "boolean",
+      "default": false
+    },
     "textLink": {
       "type": "object",
       "default": {
@@ -66,7 +83,6 @@
     "file:./index.css"
   ],
   "style": "file:./style-index.css",
-  "viewScript": "file:./view.js",
   "render": "file:./render.php",
   "usesContext": [
     "postId",

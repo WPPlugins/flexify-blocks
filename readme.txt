@@ -4,11 +4,11 @@ Tags: block editor, blocks, gutenberg blocks, dynamic content, wordpress blocks
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.5
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
-Build responsive layouts and show dynamic post content with container, text, heading, image, button, and icon blocks.
+Build responsive layouts and show dynamic post content with container, text, heading, image, button, icon, and Offcanvas blocks.
 
 == Description ==
 
@@ -17,6 +17,8 @@ Flexify Blocks adds blocks to the WordPress Block Editor for arranging page cont
 Use Advanced Query Loop to build custom, inherited, or hand-picked post queries. Filter results by post type, taxonomy, author, date, metadata, and related terms. Design repeated query items with responsive layouts, then add page numbers, Previous/Next links, Load More, or Infinite Scroll pagination.
 
 Use the Container block to organize core WordPress blocks and Flexify Blocks in nested layouts. Add Text, Heading, Image, Button, and Icon blocks for common page content. The Icons block groups Icon blocks together.
+
+Use the Offcanvas block to add a drawer panel on the left, right, top, or bottom. Set a responsive offset, choose an icon or text trigger, and configure the overlay and page scrolling. The close button also has responsive size and position controls.
 
 Adjust layout and appearance from the block settings. Depending on the block, controls include responsive widths and spacing, alignment, typography, backgrounds, hover styles, overlays, borders, shadows, and visibility by device. An optional Custom CSS panel is available for users who want to write CSS.
 
@@ -33,6 +35,7 @@ No additional WordPress plugin is required. Insert Flexify Blocks from the Block
 * Images: Choose an image size, add a caption or link, and use a featured image or author profile image dynamically.
 * Buttons: Set button text, link behavior, and icon placement. Button text and links can use supported dynamic values.
 * Icons: Group Icon blocks in an Icons block. Choose a Font Awesome icon or upload or paste an SVG; adjust icon styling and add a link.
+* Offcanvas: Add a drawer panel on the left, right, top, or bottom. Set responsive offsets, configure the overlay and page scroll behavior, and style the close button.
 * Responsive controls: Configure supported layout, spacing, and typography settings for desktop, tablet, and mobile. Hide a block on selected device sizes.
 * Styling controls: Use color, gradient, or image backgrounds, hover backgrounds, overlays, borders, border radius, and shadows. Add a CSS ID or class, or enter optional custom CSS.
 * Dynamic content: Use supported current-post and author values in Text, Heading, Button, and Image blocks. Dynamic text supports before, after, and fallback text.
@@ -42,7 +45,7 @@ No additional WordPress plugin is required. Insert Flexify Blocks from the Block
 
 1. In your WordPress dashboard, go to Plugins > Add New Plugin and search for Flexify Blocks. Select Install Now, then Activate.
 2. Create or edit a page or post using the WordPress Block Editor.
-3. Select the inserter (+), search for a block such as Advanced Query Loop, Container, Text, Heading, Image, Button, or Icons, and insert it.
+3. Select the inserter (+), search for a block such as Advanced Query Loop, Container, Text, Heading, Image, Button, Icons, or Offcanvas, and insert it.
 4. To add an individual Icon block, first insert the Icons block, then add an Icon inside it. To create columns, insert a Container and choose a layout preset or add blocks inside it.
 5. Select a block and adjust its content and appearance in the settings sidebar.
 6. Preview the page at desktop, tablet, and mobile sizes, then publish or update it.
@@ -79,6 +82,9 @@ Yes, we provide support through WordPress.org forums for free version users.
 
 
 == Changelog ==
+
+= 1.1.5 =
+* New - Add Offcanvas block with responsive panel offsets, overlay, and page scroll and style controls.
 
 = 1.1.1 =
 * Fix - Prevent copied blocks in FSE templates from sharing CSS IDs.

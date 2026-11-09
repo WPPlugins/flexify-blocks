@@ -123,7 +123,6 @@
     "queryId",
     "flexify-blocks/queryId",
     "flexify-blocks/query",
-    "flexify-blocks/pagination",
     "postId",
     "postType",
     "templateSlug",

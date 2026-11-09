@@ -131,17 +131,18 @@ class BlockList {
                 'demo'     => '',
             ],
 
-            // 'container' => [
-            //     'title'    => 'Container',
-            //     'category' => 'layout',
-            //     'package'  => 'free',
-            //     'icon'     => FLBL_URL . 'assets/icons/container.svg',
-            //     'badge'    => 'free',
-            //     'enabled'  => true,
-            //     'child'    => false,
-            //     'docs'     => '',
-            //     'demo'     => '',
-            // ],
+            'offcanvas' => [
+                'title'    => 'Offcanvas',
+                'category' => 'navigation',
+                'package'  => 'free',
+                'icon'     => FLBL_URL . 'assets/icons/offcanvas.svg',
+                'badge'    => 'free',
+                'enabled'  => true,
+                'complete' => true,
+                'child'    => false,
+                'docs'     => '',
+                'demo'     => '',
+            ],
 
         ];
 

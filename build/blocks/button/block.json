@@ -4,7 +4,13 @@
   "name": "flexify-blocks/button",
   "title": "Button",
   "category": "flexify-blocks",
-  "description": "A container that only accepts Button blocks as children.",
+  "description": "A customizable button with optional icon, text, link, and dynamic content.",
+  "keywords": [
+    "button",
+    "link",
+    "call to action",
+    "cta"
+  ],
   "attributes": {
     "blockID": {
       "type": "string"

@@ -5,6 +5,7 @@
   "title": "Container",
   "category": "flexify-blocks",
   "description": "A flexible container block.",
+  "textdomain": "flexify-blocks",
   "keywords": [
     "container",
     "section",
@@ -30,6 +31,5 @@
   "editorStyle": [
     "file:./index.css"
   ],
-  "style": "file:./style-index.css",
-  "viewScript": "file:./view.js"
+  "style": "file:./style-index.css"
 }

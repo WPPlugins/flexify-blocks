@@ -5,6 +5,11 @@
   "title": "Icons",
   "category": "flexify-blocks",
   "description": "A container that only accepts Icon blocks as children.",
+  "keywords": [
+    "icons",
+    "icon group",
+    "icon list"
+  ],
   "supports": {
     "html": false,
     "align": [

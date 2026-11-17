@@ -4,7 +4,7 @@ Tags: block editor, blocks, gutenberg blocks, dynamic content, wordpress blocks
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -82,6 +82,10 @@ Yes, we provide support through WordPress.org forums for free version users.
 
 
 == Changelog ==
+
+= 1.1.6 =
+* Improve - Refine the changelog display in the plugin admin.
+* Improve - Organize block styles for easier maintenance.
 
 = 1.1.5 =
 * New - Add Offcanvas block with responsive panel offsets, overlay, and page scroll and style controls.

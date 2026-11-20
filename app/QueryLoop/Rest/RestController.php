@@ -134,7 +134,7 @@ final class RestController {
 		$args = array(
 			'post_type'              => $types ? $types : array( 'post' ),
 			'post_status'            => 'any',
-			'perm'                   => 'readable', // only what the current user may read
+			'perm'                   => 'readable',
 			'posts_per_page'         => $ids ? min( 100, count( $ids ) ) : 20,
 			'fields'                 => 'ids',
 			'no_found_rows'          => true,
@@ -148,8 +148,19 @@ final class RestController {
 			$args['s'] = sanitize_text_field( (string) $request->get_param( 'search' ) );
 		}
 
-		$rows = array();
-		foreach ( ( new \WP_Query( $args ) )->posts as $id ) {
+		$post_ids = ( new \WP_Query( $args ) )->posts;
+		$rows     = array();
+
+		if ( $post_ids ) {
+			// The permission and title checks both need the post records.
+			_prime_post_caches( $post_ids, false, false );
+		}
+
+		foreach ( $post_ids as $id ) {
+			if ( ! current_user_can( 'read_post', $id ) ) {
+				continue;
+			}
+
 			$rows[] = array(
 				'id'    => (int) $id,
 				'title' => get_the_title( $id ),

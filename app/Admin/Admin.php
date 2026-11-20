@@ -39,6 +39,8 @@ class Admin {
 
         add_action( 'rest_api_init', [ $this, 'register_settings' ] );
         add_action( 'wp_ajax_flbl_save_blocks', [ $this, 'flbl_save_blocks' ] );
+        add_action( 'wp_ajax_flbl_save_breakpoints_manager', [ $this, 'save_breakpoints_manager_setting' ] );
+        add_action( 'wp_ajax_flbl_save_container_default', [ \FlexifyBlocks\Core\ContainerDefaults::class, 'save' ] );
         add_action( 'wp_ajax_flbl_get_plugin_changelog', [ $this, 'get_plugin_changelog' ] );
         add_filter( 'wp_redirect', function ( $location ) {
             if (
@@ -321,7 +323,10 @@ class Admin {
 			'pro_url' => FLBL_PRO_URL,
 			'isProActive' => FLBL_PRO_ACTIVE ? true : false,
 			'logo' => FLBL_URL . 'assets/images/logo.svg',
-            'system_status' => Helper::system_status(),
+			'system_status' => Helper::system_status(),
+			'breakpointsManagerEnabled' => \FlexifyBlocks\Breakpoints\Module::is_enabled(),
+			'containerDefaults' => \FlexifyBlocks\Core\ContainerDefaults::values(),
+			'layoutDevices' => \FlexifyBlocks\Breakpoints\BreakPointsManager::layout_devices(),
 		);
         
         $asset_file = FLBL_DIR . 'build/admin.asset.php';
@@ -458,7 +463,7 @@ class Admin {
     
 
 	// Save Block State On/Off
-	public function flbl_save_blocks() {
+    public function flbl_save_blocks() {
 		if (!check_ajax_referer('flbl_settings_nonce', 'security', false)) {
 			wp_send_json_error(['message' => 'Invalid nonce'], 400);
 			return;
@@ -507,6 +512,29 @@ class Admin {
 		} else {
 			wp_send_json_error(['message' => 'Failed to update Blocks']);
 		}
+	}
+
+	/** Save the Editor Toolkit Breakpoints Manager module setting. */
+	public function save_breakpoints_manager_setting() {
+		if ( ! check_ajax_referer( 'flbl_settings_nonce', 'security', false ) ) {
+			wp_send_json_error( array( 'message' => 'Invalid nonce' ), 400 );
+		}
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'Insufficient permissions' ), 403 );
+		}
+
+		$enabled = isset( $_POST['enabled'] ) && wp_validate_boolean( sanitize_text_field( wp_unslash( $_POST['enabled'] ) ) );
+		$option_name = \FlexifyBlocks\Breakpoints\Module::OPTION_NAME;
+		// A missing option reads as false inside update_option(). Store Off explicitly on the first save.
+		update_option( $option_name, $enabled ? '1' : '0', false );
+
+		$stored = get_option( $option_name, null );
+		if ( null === $stored || (bool) $stored !== $enabled ) {
+			wp_send_json_error( array( 'message' => __( 'Could not save the Breakpoints Manager setting.', 'flexify-blocks' ) ), 500 );
+		}
+
+		wp_send_json_success( array( 'enabled' => (bool) $stored ) );
 	}
     
 	public function get_plugin_changelog()

@@ -4,7 +4,7 @@ Tags: block editor, blocks, gutenberg blocks, dynamic content, wordpress blocks
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.6
+Stable tag: 1.2.0
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -40,6 +40,7 @@ No additional WordPress plugin is required. Insert Flexify Blocks from the Block
 * Styling controls: Use color, gradient, or image backgrounds, hover backgrounds, overlays, borders, border radius, and shadows. Add a CSS ID or class, or enter optional custom CSS.
 * Dynamic content: Use supported current-post and author values in Text, Heading, Button, and Image blocks. Dynamic text supports before, after, and fallback text.
 * Block settings: Enable or disable the completed Flexify Blocks block types from the plugin settings page.
+* Breakpoints Manager: Add custom responsive previews and configure breakpoint widths from the Editor Toolkit settings. This module can be switched on or off in Flexify Blocks settings.
 
 == Installation ==
 
@@ -48,7 +49,8 @@ No additional WordPress plugin is required. Insert Flexify Blocks from the Block
 3. Select the inserter (+), search for a block such as Advanced Query Loop, Container, Text, Heading, Image, Button, Icons, or Offcanvas, and insert it.
 4. To add an individual Icon block, first insert the Icons block, then add an Icon inside it. To create columns, insert a Container and choose a layout preset or add blocks inside it.
 5. Select a block and adjust its content and appearance in the settings sidebar.
-6. Preview the page at desktop, tablet, and mobile sizes, then publish or update it.
+6. To use custom responsive previews, open Flexify Blocks > Settings > Editor Toolkit and enable Breakpoints Manager.
+7. Preview the page at desktop, tablet, and mobile sizes, then publish or update it.
 
 == Credits ==
 
@@ -77,11 +79,18 @@ The Icon block is designed to be inserted inside the Icons block. Insert Icons f
 = Does Flexify Blocks require another plugin? =
 No additional WordPress plugin is required for the blocks described here.
 
+= How do I enable custom breakpoints? =
+Open Flexify Blocks > Settings > Editor Toolkit and turn on Breakpoints Manager. Reload the Block Editor to see its responsive preview controls.
+
 = Do you provide support? =
 Yes, we provide support through WordPress.org forums for free version users.
 
 
 == Changelog ==
+
+= 1.2.0 =
+* New - Add Breakpoints Manager to configure responsive breakpoints and preview them in the block editor.
+* New - Set site-wide responsive defaults for the width, column gap, row gap, and padding of Container blocks.
 
 = 1.1.6 =
 * Improve - Refine the changelog display in the plugin admin.

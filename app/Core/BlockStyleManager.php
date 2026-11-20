@@ -14,7 +14,9 @@ class BlockStyleManager {
     private const MAX_BATCH_DOCUMENTS = 25;
     /** Maximum combined CSS accepted by one batch request (4 MiB). */
     private const MAX_BATCH_BYTES = 4194304;
-    private static $last_save_error = '';
+    private const STYLES_VISIBILITY_CLEANUP = 'flbl_styles_visibility_cleanup';
+    private const EMBEDDED_POST_TYPES = [ 'wp_template', 'wp_template_part', 'wp_block', 'wp_navigation' ];
+    private static $last_save_error = null;
     private const REFERENCED_POST_TYPES = [
         'core/block'      => 'wp_block',
         'core/navigation' => 'wp_navigation',
@@ -22,6 +24,8 @@ class BlockStyleManager {
 
     protected function __construct(...$args) {
         add_action( 'wp_enqueue_scripts', [ self::class, 'enqueue_compiled_styles' ] );
+        add_action( 'admin_init', [ self::class, 'clean_legacy_protected_stylesheets' ] );
+        add_filter( 'wp_headers', [ self::class, 'prevent_caching_password_views' ] );
         add_action( 'post_updated', [ self::class, 'delete_renamed_post_css_file' ], 10, 3 );
         add_action( 'before_delete_post', [ self::class, 'delete_post_css_file' ] );
     }
@@ -61,14 +65,8 @@ class BlockStyleManager {
             return new \WP_Error( 'css_too_large', 'CSS content cannot exceed 1 MiB.', [ 'status' => 413 ] );
         }
 
-        self::$last_save_error = '';
         if ( ! self::compile_post_styles( $post_id, $css ) ) {
-            $reason = self::$last_save_error ? self::$last_save_error : 'The save failed before a file operation was identified.';
-            return new \WP_Error(
-                'style_save_failed',
-                'Could not save the compiled block styles. ' . $reason,
-                [ 'status' => 500, 'reason' => $reason ]
-            );
+            return self::$last_save_error;
         }
 
         return new \WP_REST_Response(
@@ -180,10 +178,9 @@ class BlockStyleManager {
             return $result;
         }
 
-        self::$last_save_error = '';
         if ( ! self::compile_post_styles( $post_id, $document['css'] ) ) {
-            $result['code']    = 'style_save_failed';
-            $result['message'] = self::$last_save_error ? self::$last_save_error : 'The save failed.';
+            $result['code']    = self::$last_save_error->get_error_code();
+            $result['message'] = self::$last_save_error->get_error_data()['reason'];
             return $result;
         }
 
@@ -231,32 +228,45 @@ class BlockStyleManager {
      * @return bool
      */
     public static function compile_post_styles( $post_id, $all_css ) {
+        self::$last_save_error = null;
         $post_id = absint( $post_id );
         if ( ! $post_id || ! is_string( $all_css ) || strlen( $all_css ) > self::MAX_CSS_BYTES ) {
             return self::fail_style_save( 'The post ID or CSS payload was invalid.' );
         }
 
+        $post = get_post( $post_id );
+        if ( ! $post ) {
+            return self::fail_style_save( 'The requested post does not exist.' );
+        }
+
+        if ( ! self::is_safe_inline_css( $all_css ) ) {
+            return self::fail_style_save( 'CSS must not contain a closing style tag.', 'invalid_css' );
+        }
         $compiled_css = self::minify_css( $all_css );
+        if ( ! self::is_safe_inline_css( $compiled_css ) ) {
+            return self::fail_style_save( 'CSS must not contain a closing style tag.', 'invalid_css' );
+        }
+
         $meta_exists  = metadata_exists( 'post', $post_id, '_optimized_block_styles' );
         $current_data = get_post_meta( $post_id, '_optimized_block_styles', true );
         $current_css  = is_array( $current_data ) && isset( $current_data['compiled_css'] ) && is_string( $current_data['compiled_css'] )
             ? $current_data['compiled_css']
             : null;
 
-        if ( ! $meta_exists || null === $current_css || $current_css !== $compiled_css ) {
-            update_post_meta( $post_id, '_optimized_block_styles', [ 'compiled_css' => $compiled_css ] );
+        if ( ! $meta_exists || $current_css !== $compiled_css ) {
+            update_post_meta( $post_id, '_optimized_block_styles', wp_slash( [ 'compiled_css' => $compiled_css ] ) );
 
             // update_post_meta() returns false both for errors and unchanged
             // values, so verify the saved value instead of trusting its return.
             $saved_data = get_post_meta( $post_id, '_optimized_block_styles', true );
-            if ( ! is_array( $saved_data ) || ! isset( $saved_data['compiled_css'] ) || $saved_data['compiled_css'] !== $compiled_css ) {
+            if ( ! is_array( $saved_data ) || ( $saved_data['compiled_css'] ?? null ) !== $compiled_css ) {
                 return self::fail_style_save( 'WordPress did not retain the compiled CSS post metadata.' );
             }
         }
 
-        if ( '' === $compiled_css ) {
-            self::delete_post_css_file( $post_id );
-            return true;
+        if ( '' === $compiled_css || ! self::can_publish_document_styles( $post ) ) {
+            return self::delete_post_css_file( $post_id )
+                || self::fail_style_save( 'Could not remove the public stylesheet from uploads.' );
         }
 
         return self::write_compiled_styles_to_file( $post_id, $compiled_css );
@@ -274,24 +284,27 @@ class BlockStyleManager {
         }
 
         $file_path = trailingslashit( $locations['basedir'] ) . $filename;
-        return self::write_css_file( $file_path, $compiled_css );
+        $written   = self::write_css_file( $file_path, $compiled_css );
+
+        // A concurrent WordPress update may have changed visibility during the write.
+        wp_cache_delete( $post_id, 'posts' );
+        $post = get_post( $post_id );
+        if ( ! $post || ! self::can_publish_document_styles( $post ) ) {
+            return self::remove_stylesheet_file( $file_path )
+                || self::fail_style_save( 'Could not remove the public stylesheet from uploads.' );
+        }
+
+        return $written;
     }
 
-    /** Remove the named stylesheet when its document is permanently deleted. */
+    /** Remove the named public stylesheet. */
     public static function delete_post_css_file( $post_id ) {
         $locations = self::get_styles_locations();
         $filename  = self::get_styles_filename( $post_id );
-        if ( ! $locations || ! $filename ) {
-            return;
-        }
-
-        $file_path = trailingslashit( $locations['basedir'] ) . $filename;
-        if ( is_file( $file_path ) ) {
-            wp_delete_file( $file_path );
-        }
+        return $locations && $filename && self::remove_stylesheet_file( trailingslashit( $locations['basedir'] ) . $filename );
     }
 
-    /** Remove the previous filename when a document's type or slug changes. */
+    /** Remove public styles when a document is renamed or becomes protected. */
     public static function delete_renamed_post_css_file( $post_id, $post_after, $post_before ) {
         if ( ! ( $post_after instanceof \WP_Post ) || ! ( $post_before instanceof \WP_Post ) ) {
             return;
@@ -299,7 +312,32 @@ class BlockStyleManager {
 
         $old_filename = self::get_styles_filename_for_post( $post_before );
         $new_filename = self::get_styles_filename_for_post( $post_after );
-        if ( ! $old_filename || $old_filename === $new_filename ) {
+        $is_public    = self::can_publish_document_styles( $post_after );
+        if ( $is_public && $old_filename === $new_filename ) {
+            return;
+        }
+
+        $locations = self::get_styles_locations();
+        if ( ! $locations ) {
+            if ( ! $is_public ) {
+                delete_option( self::STYLES_VISIBILITY_CLEANUP );
+            }
+            return;
+        }
+
+        $directory = trailingslashit( $locations['basedir'] );
+        $removed = self::remove_stylesheet_file( $directory . $old_filename );
+        if ( ! $is_public && $old_filename !== $new_filename ) {
+            $removed = self::remove_stylesheet_file( $directory . $new_filename ) && $removed;
+        }
+        if ( ! $is_public && ! $removed ) {
+            delete_option( self::STYLES_VISIBILITY_CLEANUP );
+        }
+    }
+
+    /** Clean up files generated before document visibility was enforced. */
+    public static function clean_legacy_protected_stylesheets() {
+        if ( ! current_user_can( 'manage_options' ) || get_option( self::STYLES_VISIBILITY_CLEANUP ) ) {
             return;
         }
 
@@ -308,10 +346,40 @@ class BlockStyleManager {
             return;
         }
 
-        $old_file = trailingslashit( $locations['basedir'] ) . $old_filename;
-        if ( is_file( $old_file ) ) {
-            wp_delete_file( $old_file );
+        $directory = trailingslashit( $locations['basedir'] );
+        $files     = is_dir( $directory ) ? @scandir( $directory, SCANDIR_SORT_NONE ) : [];
+        if ( false === $files ) {
+            return;
         }
+
+        $complete = true;
+        foreach ( $files as $filename ) {
+            if ( ! preg_match( '/^[a-z0-9_-]+-.+-([1-9][0-9]*)\.css\z/i', $filename, $matches ) ) {
+                continue;
+            }
+
+            $post = get_post( (int) $matches[1] );
+            // Keep the current public file. Old filenames could otherwise survive a later visibility change.
+            if ( $post && self::can_publish_document_styles( $post ) && $filename === self::get_styles_filename_for_post( $post ) ) {
+                continue;
+            }
+            if ( ! self::remove_stylesheet_file( $directory . $filename ) ) {
+                $complete = false;
+            }
+        }
+
+        if ( $complete ) {
+            update_option( self::STYLES_VISIBILITY_CLEANUP, '1', false );
+        }
+    }
+
+    private static function remove_stylesheet_file( $path ) {
+        if ( is_file( $path ) ) {
+            wp_delete_file( $path );
+            clearstatcache( true, $path );
+        }
+
+        return ! is_file( $path );
     }
 
     /** Enqueue each named stylesheet for the documents rendered on this page. */
@@ -360,6 +428,10 @@ class BlockStyleManager {
         }
 
         if ( $template && ! empty( $template->wp_id ) ) {
+            $template_post = get_post( (int) $template->wp_id );
+            if ( ! $template_post || ! self::can_view_document_styles( $template_post ) ) {
+                return;
+            }
             self::add_style_post_id( $template->wp_id, $post_ids );
         }
 
@@ -388,7 +460,7 @@ class BlockStyleManager {
                 if (
                     $reference
                     && self::REFERENCED_POST_TYPES[ $block_name ] === $reference->post_type
-                    && 'trash' !== $reference->post_status
+                    && self::can_publish_document_styles( $reference )
                 ) {
                     self::add_style_post_id( $reference_id, $post_ids );
                 }
@@ -403,6 +475,12 @@ class BlockStyleManager {
                     $part = function_exists( 'get_block_template' )
                         ? get_block_template( $part_id, 'wp_template_part' )
                         : null;
+                    if ( $part && ! empty( $part->wp_id ) ) {
+                        $part_post = get_post( (int) $part->wp_id );
+                        if ( ! $part_post || ! self::can_publish_document_styles( $part_post ) ) {
+                            $part = get_block_file_template( $part_id, 'wp_template_part' );
+                        }
+                    }
                     if ( $part ) {
                         if ( ! empty( $part->wp_id ) ) {
                             self::add_style_post_id( $part->wp_id, $post_ids );
@@ -433,7 +511,7 @@ class BlockStyleManager {
             $visited_posts[ $post_id ] = true;
 
             $post = get_post( $post_id );
-            if ( ! $post || in_array( $post->post_status, [ 'trash', 'auto-draft' ], true ) || '' === $post->post_content ) {
+            if ( ! $post || '' === $post->post_content || ! self::can_view_document_styles( $post ) ) {
                 continue;
             }
 
@@ -445,11 +523,13 @@ class BlockStyleManager {
     private static function enqueue_document_stylesheets( array $post_ids ) {
         $locations = self::get_styles_locations();
         foreach ( array_unique( array_map( 'absint', $post_ids ) ) as $post_id ) {
-            if ( ! $post_id ) {
+            $post = $post_id ? get_post( $post_id ) : null;
+            if ( ! $post || ! self::can_view_document_styles( $post ) ) {
                 continue;
             }
 
-            $filename = self::get_styles_filename( $post_id );
+            $is_public = self::can_publish_document_styles( $post );
+            $filename  = $is_public ? self::get_styles_filename_for_post( $post ) : false;
             if ( $locations && $filename ) {
                 $file_path = trailingslashit( $locations['basedir'] ) . $filename;
                 if ( is_file( $file_path ) ) {
@@ -473,13 +553,53 @@ class BlockStyleManager {
             $css           = is_array( $compiled_data ) && isset( $compiled_data['compiled_css'] ) && is_string( $compiled_data['compiled_css'] )
                 ? $compiled_data['compiled_css']
                 : '';
-            if ( '' !== $css ) {
+            if ( '' !== $css && self::is_safe_inline_css( $css ) ) {
                 $handle = 'flexify-blocks-document-' . $post_id . '-inline';
                 wp_register_style( $handle, false, [], defined( 'FLBL_VERSION' ) ? FLBL_VERSION : null );
                 wp_enqueue_style( $handle );
                 wp_add_inline_style( $handle, $css );
             }
         }
+    }
+
+    /** Keep CSS unlocked by the post password cookie out of shared caches. */
+    public static function prevent_caching_password_views( $headers ) {
+        if ( isset( $_COOKIE[ 'wp-postpass_' . COOKIEHASH ] ) ) {
+            $headers = array_merge( $headers, wp_get_nocache_headers(), [ 'Cache-Control' => 'private, no-store, max-age=0' ] );
+        }
+
+        return $headers;
+    }
+
+    /** CSS sent to an HTML style element must stay inside that element. */
+    private static function is_safe_inline_css( $css ) {
+        return false === stripos( $css, '</style' );
+    }
+
+    /** Published block entities can be embedded even though they lack permalinks. */
+    private static function has_public_document_status( \WP_Post $post ) {
+        if ( in_array( $post->post_type, self::EMBEDDED_POST_TYPES, true ) ) {
+            return 'publish' === $post->post_status;
+        }
+
+        return is_post_type_viewable( $post->post_type ) && is_post_status_viewable( $post->post_status );
+    }
+
+    private static function can_publish_document_styles( \WP_Post $post ) {
+        return '' === $post->post_password && self::has_public_document_status( $post );
+    }
+
+    private static function can_view_document_styles( \WP_Post $post ) {
+        if ( self::can_publish_document_styles( $post ) ) {
+            return true;
+        }
+
+        if ( in_array( $post->post_status, [ 'trash', 'auto-draft' ], true ) || post_password_required( $post ) ) {
+            return false;
+        }
+
+        return self::has_public_document_status( $post )
+            || ( is_user_logged_in() && current_user_can( 'read_post', $post->ID ) );
     }
 
     /** Return the deterministic CSS filename for a document post. */
@@ -520,7 +640,7 @@ class BlockStyleManager {
 
     /** Return the plugin CSS directory in uploads, or false on configuration errors. */
     private static function get_styles_locations() {
-        $upload_dir = wp_upload_dir();
+        $upload_dir = wp_get_upload_dir();
         if ( ! empty( $upload_dir['error'] ) || empty( $upload_dir['basedir'] ) || empty( $upload_dir['baseurl'] ) ) {
             return false;
         }
@@ -541,10 +661,6 @@ class BlockStyleManager {
 
     /** Write CSS through WordPress's filesystem API, skipping unchanged content. */
     private static function write_css_file( $file_path, $css ) {
-        if ( ! is_string( $css ) ) {
-            return false;
-        }
-
         $directory = dirname( $file_path );
         if ( ! is_dir( $directory ) && ! wp_mkdir_p( $directory ) ) {
             return self::fail_style_save( 'Could not create the Flexify Blocks CSS directory in uploads.' );
@@ -602,8 +718,13 @@ class BlockStyleManager {
     }
 
     /** Record a safe diagnostic for the REST response and fail the save. */
-    private static function fail_style_save( $reason ) {
-        self::$last_save_error = (string) $reason;
+    private static function fail_style_save( $reason, $code = 'style_save_failed' ) {
+        $invalid_css = 'invalid_css' === $code;
+        self::$last_save_error = new \WP_Error(
+            $code,
+            $invalid_css ? $reason : 'Could not save the compiled block styles. ' . $reason,
+            [ 'status' => $invalid_css ? 400 : 500, 'reason' => $reason ]
+        );
         return false;
     }
 

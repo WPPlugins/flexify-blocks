@@ -81,23 +81,18 @@ final class BlockLoader {
 					continue;
 				}
 				$blocks_dir = FLBL_BLOCKS_DIR . $slug;
-				$plugin_slug = 'flexify-blocks';
 
 				if (!file_exists($blocks_dir)) {
 					continue;
 				}
 
-				// Enqueue block style in the editor
-				register_block_type($blocks_dir);
-
-				// // Enqueue block editor script and pass localized data
-				// $editor_script_handle = "{$plugin_slug}-{$slug}-editor-script";
-				// $view_script_handle = "{$plugin_slug}-{$slug}-view-script";
-
-				// // Localize scripts (using pre-loaded data)
-				// wp_localize_script($editor_script_handle, 'FlexifyBlocksData', $localize_array);
-				// wp_localize_script($view_script_handle, 'FlexifyBlocksData', $localize_array);
-				// wp_localize_script('flexify-blocks-frontend', 'FlexifyBlocksData', $localize_array);
+				$registered = register_block_type($blocks_dir);
+				if ( 'container' === $slug && $registered && ! empty( $registered->editor_script_handles[0] ) ) {
+					$handle = $registered->editor_script_handles[0];
+					add_action( 'enqueue_block_editor_assets', static function () use ( $handle ) {
+						wp_localize_script( $handle, 'flblContainerDefaults', ContainerDefaults::values() );
+					} );
+				}
 			}
 		}
 	}

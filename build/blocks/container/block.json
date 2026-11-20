@@ -2,6 +2,7 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "flexify-blocks/container",
+  "version": "1.2.0",
   "title": "Container",
   "category": "flexify-blocks",
   "description": "A flexible container block.",

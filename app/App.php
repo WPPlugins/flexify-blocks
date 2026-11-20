@@ -125,6 +125,7 @@ final class App {
 		Core\BlockStyleManager::instance();
 		Core\SupportSvg::instance();
 		QueryLoop\Module::boot( FLBL_BLOCKS_DIR );
+		Breakpoints\Module::boot();
 
 		// Theme support fallback.
 		if ( ! current_theme_supports( 'menus' ) ) {

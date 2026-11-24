@@ -58,7 +58,7 @@ class Helper {
             [
                 'label' => __('WordPress Version', 'flexify-blocks'),
                 'value' => get_bloginfo('version'),
-                'status' => version_compare(get_bloginfo('version'), '5.8', '>=') ? 'good' : 'warning',
+                'status' => version_compare(get_bloginfo('version'), '6.3', '>=') ? 'good' : 'warning',
             ],
             [
                 'label' => __('Memory Limit', 'flexify-blocks'),

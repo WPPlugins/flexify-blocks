@@ -11,7 +11,7 @@
       "full"
     ]
   },
-  "description": "A custom heading block.",
+  "description": "Add styled headings with responsive typography, optional links, and dynamic content.",
   "textdomain": "flexify-blocks",
   "keywords": [
     "heading",

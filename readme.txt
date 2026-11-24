@@ -4,7 +4,7 @@ Tags: block editor, blocks, gutenberg blocks, dynamic content, wordpress blocks
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -87,6 +87,9 @@ Yes, we provide support through WordPress.org forums for free version users.
 
 
 == Changelog ==
+
+= 1.2.1 =
+* New - Add the Navigation block to build and style responsive menus with submenus and a mobile toggle.
 
 = 1.2.0 =
 * New - Add Breakpoints Manager to configure responsive breakpoints and preview them in the block editor.

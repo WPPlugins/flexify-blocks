@@ -5,7 +5,7 @@
   "version": "1.2.0",
   "title": "Container",
   "category": "flexify-blocks",
-  "description": "A flexible container block.",
+  "description": "Group blocks in responsive layouts with row/column presets, spacing, backgrounds, and shape dividers.",
   "textdomain": "flexify-blocks",
   "keywords": [
     "container",

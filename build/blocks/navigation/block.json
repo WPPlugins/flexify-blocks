@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/navigation",
+  "title": "Navigation",
+  "category": "flexify-blocks",
+  "description": "Build menus with nested links and customize their layout, dropdowns, and mobile overlay.",
+  "keywords": [
+    "menu",
+    "header",
+    "dropdown"
+  ],
+  "textdomain": "flexify-blocks",
+  "allowedBlocks": [
+    "core/navigation"
+  ],
+  "attributes": {
+    "demoMenu": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "supports": {
+    "align": [
+      "wide",
+      "full"
+    ],
+    "html": false,
+    "customClassName": false
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css",
+  "viewScript": "file:./view.js"
+}

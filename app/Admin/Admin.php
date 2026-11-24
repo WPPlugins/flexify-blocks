@@ -69,18 +69,47 @@ class Admin {
             'manage_options',
             $this->page_slug,
             [ $this, 'render_admin_page' ],
-                FLBL_URL . 'assets/images/bg-white-logo.svg',
+            FLBL_URL . 'assets/images/bg-white-logo.svg',
             30
         );
 
-        // add_submenu_page(
-        //     'flexify-blocks',
-        //     'Dashboard',
-        //     'Dashboard',
-        //     'manage_options',
-        //     'flexify-blocks',
-        // );
-        
+        $tabs = [
+            'dashboard' => __( 'Dashboard', 'flexify-blocks' ),
+            'blocks'    => __( 'Blocks', 'flexify-blocks' ),
+            'settings'  => __( 'Settings', 'flexify-blocks' ),
+        ];
+        $submenu_slugs = [];
+
+        foreach ( $tabs as $tab => $label ) {
+            $submenu_slugs[ $tab ] = 'dashboard' === $tab
+                ? $this->page_slug
+                : add_query_arg( [ 'page' => $this->page_slug, 'tab' => $tab ], 'admin.php' );
+
+            // The top-level page renders the React app for every tab.
+            add_submenu_page( $this->page_slug, $label, $label, 'manage_options', $submenu_slugs[ $tab ] );
+        }
+
+        $local_patterns = __( 'Local Patterns', 'flexify-blocks' );
+        add_submenu_page(
+            $this->page_slug,
+            $local_patterns,
+            $local_patterns,
+            'manage_options',
+            'edit.php?post_type=wp_block'
+        );
+
+        add_filter( 'submenu_file', function ( $submenu_file, $parent_file ) use ( $submenu_slugs ) {
+            if ( $this->page_slug !== $parent_file ) {
+                return $submenu_file;
+            }
+
+            $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] )
+                ? sanitize_text_field( wp_unslash( $_GET['tab'] ) )
+                : 'dashboard';
+
+            return $submenu_slugs[ $tab ] ?? $submenu_file;
+        }, 10, 2 );
+
         add_action( "load-$hook", [ $this, 'flbl_admin_hooks' ] );
     }
 

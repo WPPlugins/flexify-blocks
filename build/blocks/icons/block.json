@@ -4,7 +4,7 @@
   "name": "flexify-blocks/icons",
   "title": "Icons",
   "category": "flexify-blocks",
-  "description": "A container that only accepts Icon blocks as children.",
+  "description": "Arrange Icon blocks in rows or columns with responsive style, spacing and alignment.",
   "keywords": [
     "icons",
     "icon group",

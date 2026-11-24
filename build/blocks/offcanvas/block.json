@@ -4,7 +4,7 @@
   "name": "flexify-blocks/offcanvas",
   "title": "Offcanvas",
   "category": "flexify-blocks",
-  "description": "A offcanvas block.",
+  "description": "Create a drawer that slides in from any edge, with an icon or text trigger and controls for the overlay and page scrolling.",
   "supports": {
     "html": false,
     "align": [

@@ -4,6 +4,8 @@ namespace FlexifyBlocks\Core;
 use FlexifyBlocks\Trait\Singleton;
 use FlexifyBlocks\Config\BlockList;
 use FlexifyBlocks\Admin\BlockSettings;
+use FlexifyBlocks\Breakpoints\BreakPointsManager;
+use FlexifyBlocks\Breakpoints\Module as BreakpointsModule;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -56,7 +58,20 @@ final class BlockLoader {
         } );
 
         add_action( 'init', [$this, 'register_all_blocks']);
+		add_filter( 'pre_render_block', [ $this, 'hide_navigation_demo' ], 10, 2 );
 
+	}
+
+	/** Keep editor previews out of rendered output and skip their inner block rendering. */
+	public function hide_navigation_demo( $pre_render, array $block ) {
+		if (
+			'flexify-blocks/navigation' === ( $block['blockName'] ?? null )
+			&& true === ( $block['attrs']['demoMenu'] ?? false )
+		) {
+			return '';
+		}
+
+		return $pre_render;
 	}
     
 	public function register_all_blocks() {
@@ -91,6 +106,18 @@ final class BlockLoader {
 					$handle = $registered->editor_script_handles[0];
 					add_action( 'enqueue_block_editor_assets', static function () use ( $handle ) {
 						wp_localize_script( $handle, 'flblContainerDefaults', ContainerDefaults::values() );
+					} );
+				}
+				if ( 'navigation' === $slug && $registered && ! empty( $registered->style_handles[0] ) ) {
+					$handle = $registered->style_handles[0];
+					add_action( 'wp_enqueue_scripts', static function () use ( $handle ) {
+						$widths = BreakpointsModule::is_enabled()
+							? array_column( BreakPointsManager::layout_devices(), 'maxWidth', 'id' )
+							: array();
+						wp_add_inline_style( $handle, sprintf(
+							'@media (max-width: %dpx) { .flbl-navigation { --flbl-navigation-mobile-toggle: flex; --flbl-navigation-inline-menu: none; } }',
+							$widths['mobile-portrait'] ?? 480
+						) );
 					} );
 				}
 			}

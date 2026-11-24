@@ -131,6 +131,19 @@ class BlockList {
                 'demo'     => '',
             ],
 
+            'navigation' => [
+                'title'    => 'Navigation',
+                'category' => 'navigation',
+                'package'  => 'free',
+                'icon'     => FLBL_URL . 'assets/icons/navigation.svg',
+                'badge'    => 'free',
+                'enabled'  => true,
+                'complete' => true,
+                'child'    => false,
+                'docs'     => '',
+                'demo'     => '',
+            ],
+
             'offcanvas' => [
                 'title'    => 'Offcanvas',
                 'category' => 'navigation',

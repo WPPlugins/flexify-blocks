@@ -16,6 +16,9 @@ defined( 'ABSPATH' ) || exit;
 
 final class Fragment {
 
+	private static $buffer_active = false;
+	private static $fragment_html = null;
+
 	/** The requested loop id (0 = a normal page view). Read-only, public data: no nonce needed. */
 	private static function requested_id(): int {
 		$header = isset( $_SERVER['HTTP_X_FLBL_FRAGMENT'] )
@@ -34,22 +37,39 @@ final class Fragment {
 	 * away. If the loop is never found the buffer is simply flushed at the end and the script falls back to the page.
 	 */
 	public static function start(): void {
-		if ( self::requested_id() > 0 ) {
-			ob_start();
+		if ( ! self::requested_id() || self::$buffer_active || headers_sent() ) {
+			return;
 		}
+
+		// Bytes already held by another buffer cannot be discarded by this one.
+		foreach ( ob_get_status( true ) as $buffer ) {
+			if ( ! empty( $buffer['buffer_used'] ) ) {
+				return;
+			}
+		}
+
+		self::$buffer_active = ob_start( static function ( $output, $phase ) {
+			// If this buffer is flushed or closed early, continue serving the normal page.
+			self::$buffer_active = false;
+			if ( null !== self::$fragment_html ) {
+				return ( $phase & PHP_OUTPUT_HANDLER_FINAL ) ? self::$fragment_html : '';
+			}
+			return $output;
+		} );
 	}
 
 	/** Send the loop markup as the whole response and end the request. */
 	public static function send( string $html ): void {
-		while ( ob_get_level() > 0 ) {
-			ob_end_clean();
+		if ( ! self::$buffer_active || headers_sent() ) {
+			return; // The caller outputs the normal block and the rest of the page.
 		}
+		self::$fragment_html = $html;
 		status_header( 200 );
 		header( 'Content-Type: text/html; charset=' . get_option( 'blog_charset' ) );
 		header( 'X-Robots-Tag: noindex' ); // it is not a page: keep it out of search results
 		header( 'Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0' );
 		header( 'Vary: X-FLBL-Fragment' );
-		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the loop's own, already escaped markup.
+		// Normal shutdown flushes nested block buffers, then our handler returns just this loop.
 		exit;
 	}
 }

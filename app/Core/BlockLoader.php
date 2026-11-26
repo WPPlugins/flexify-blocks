@@ -1,7 +1,7 @@
 <?php 
 
 namespace FlexifyBlocks\Core;
-use FlexifyBlocks\Trait\Singleton;
+use FlexifyBlocks\Traits\Singleton;
 use FlexifyBlocks\Config\BlockList;
 use FlexifyBlocks\Admin\BlockSettings;
 use FlexifyBlocks\Breakpoints\BreakPointsManager;

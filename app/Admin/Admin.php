@@ -6,7 +6,7 @@ namespace FlexifyBlocks\Admin;
 use FlexifyBlocks\Utils\Helper;
 use FlexifyBlocks\Config\BlockList;
 use FlexifyBlocks\Admin\BlockSettings;
-use FlexifyBlocks\Trait\Singleton;
+use FlexifyBlocks\Traits\Singleton;
 
 // Exit if accessed directly
 if ( ! defined( 'ABSPATH' ) ) {
@@ -594,7 +594,7 @@ class Admin {
 
 		if ($cached !== false) {
 			wp_send_json_success([
-				'changelog' => $cached,
+				'changelog' => $this->sanitize_changelog( $cached ),
 				'source' => 'cache',
 				'version' => get_option('flbl_plugin_version', 'N/A'),
 				'last_updated' => get_option('flbl_last_updated', 'N/A'),
@@ -612,11 +612,11 @@ class Admin {
 		$body = wp_remote_retrieve_body($response);
 		$data = json_decode($body, true);
 
-		if (!$data || empty($data['sections']['changelog'])) {
+		if ( empty( $data['sections']['changelog'] ) || ! is_string( $data['sections']['changelog'] ) ) {
 			wp_send_json_error(['message' => 'Changelog not found.']);
 		}
 
-		$changelog = $this->format_changelog($data['sections']['changelog']);
+		$changelog = $this->sanitize_changelog( $this->format_changelog( $data['sections']['changelog'] ) );
 
 		// Save extra info
 		update_option('flbl_plugin_version', $data['version'] ?? 'N/A');
@@ -631,6 +631,27 @@ class Admin {
 			'version' => $data['version'] ?? 'N/A',
 			'last_updated' => $data['last_updated'] ?? 'N/A',
 		]);
+	}
+
+	/** Allow only the markup displayed by the changelog dialog, including older cached entries. */
+	private function sanitize_changelog( $html ) {
+		$allowed = array(
+			'div'    => array( 'class' => true ),
+			'ul'     => array( 'class' => true ),
+			'ol'     => array(),
+			'li'     => array(),
+			'p'      => array(),
+			'br'     => array(),
+			'h3'     => array(),
+			'h4'     => array(),
+			'strong' => array(),
+			'em'     => array(),
+			'code'   => array(),
+			'pre'    => array(),
+			'a'      => array( 'href' => true, 'title' => true ),
+		);
+
+		return is_string( $html ) ? wp_kses( $html, $allowed, array( 'http', 'https' ) ) : '';
 	}
 
 	private function format_changelog($changelog)

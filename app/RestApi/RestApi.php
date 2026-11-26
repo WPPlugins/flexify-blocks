@@ -8,7 +8,7 @@
 
 namespace FlexifyBlocks\RestApi;
 
-use FlexifyBlocks\Trait\Singleton;
+use FlexifyBlocks\Traits\Singleton;
 
 defined( 'ABSPATH' ) || exit;
 

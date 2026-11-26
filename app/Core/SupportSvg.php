@@ -2,7 +2,7 @@
 
 namespace FlexifyBlocks\Core;
 
-use FlexifyBlocks\Trait\Singleton;
+use FlexifyBlocks\Traits\Singleton;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -33,6 +33,7 @@ class SupportSvg {
 		add_filter( 'wp_prepare_attachment_for_js', array( $this, 'fixSvgThumbnail' ) );
 		add_filter( 'wp_kses_allowed_html', array( $this, 'allowSvgInPosts' ), 10, 2 );
 
+		add_filter( 'wp_upload_bits', array( $this, 'rejectRawSvgUpload' ) );
 		add_filter( 'wp_handle_upload_prefilter', array( $this, 'validateSvgUpload' ) );
 		add_filter( 'wp_handle_sideload_prefilter', array( $this, 'validateSvgUpload' ) );
 	}
@@ -49,28 +50,33 @@ class SupportSvg {
 		return $mimes;
 	}
 
-	/**
-	 * Core sniffs the real file type and usually reports SVGs as text/plain,
-	 * which makes it refuse the upload. Trust the extension instead, but only
-	 * for .svg. The content is checked in validateSvgUpload(), which runs
-	 * before this does. Every other file type keeps core's normal checks.
-	 */
+	/** Core writes the original bytes on this path, so the filter can only reject an SVG. */
+	public function rejectRawSvgUpload( $upload ) {
+		if ( is_array( $upload ) && isset( $upload['name'] ) && $this->hasSvgExtension( sanitize_file_name( $upload['name'] ) ) ) {
+			return __( 'Please upload SVG files through the Media Library so they can be sanitized.', 'flexify-blocks' );
+		}
+		return $upload;
+	}
+
+	/** Approve the SVG MIME override only when the actual file contains sanitized SVG. */
 	public function trustSvgExtension( $data, $file, $filename, $mimes ) {
 		if ( ! $this->hasSvgExtension( $filename ) ) {
 			return $data;
 		}
 
-		// Respect it if something else removed svg from the allowed list.
 		$allowed = is_array( $mimes ) ? $mimes : get_allowed_mime_types();
-		if ( ! isset( $allowed['svg'] ) ) {
-			return $data;
+		if ( isset( $allowed['svg'] ) && is_file( $file ) && is_readable( $file ) ) {
+			$source = file_get_contents( $file, false, null, 0, self::MAX_BYTES + 1 );
+			if ( is_string( $source ) && $source === $this->sanitize( $source ) ) {
+				return array(
+					'ext'             => 'svg',
+					'type'            => 'image/svg+xml',
+					'proper_filename' => false,
+				);
+			}
 		}
 
-		return array(
-			'ext'             => 'svg',
-			'type'            => 'image/svg+xml',
-			'proper_filename' => $data['proper_filename'] ?? false,
-		);
+		return array( 'ext' => false, 'type' => false, 'proper_filename' => false );
 	}
 
 	/**
@@ -111,7 +117,7 @@ class SupportSvg {
 			return $file;
 		}
 
-		if ( false === file_put_contents( $tmp_name, $clean ) ) {
+		if ( strlen( $clean ) !== file_put_contents( $tmp_name, $clean ) ) {
 			$file['error'] = __( 'Unable to save sanitized SVG file.', 'flexify-blocks' );
 		}
 

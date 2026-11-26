@@ -3,7 +3,7 @@
 namespace FlexifyBlocks\Config;
 
 
-use FlexifyBlocks\Trait\Singleton;
+use FlexifyBlocks\Traits\Singleton;
 
 defined( 'ABSPATH' ) || exit;
 

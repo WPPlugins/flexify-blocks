@@ -2,7 +2,7 @@
 
 namespace FlexifyBlocks\Core;
 
-use FlexifyBlocks\Trait\Singleton;
+use FlexifyBlocks\Traits\Singleton;
 
 class BlockStyleManager {
 

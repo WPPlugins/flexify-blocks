@@ -1,6 +1,6 @@
 <?php
 
-namespace FlexifyBlocks\Trait;
+namespace FlexifyBlocks\Traits;
 
 defined( 'ABSPATH' ) || exit;
 

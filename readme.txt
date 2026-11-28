@@ -4,7 +4,7 @@ Tags: block editor, blocks, gutenberg blocks, dynamic content, wordpress blocks
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -32,6 +32,7 @@ No additional WordPress plugin is required. Insert Flexify Blocks from the Block
 * Query layouts: Design repeated query items as a grid, auto layout, list, or masonry layout. Use Previous/Next, page numbers, Load More, or Infinite Scroll pagination.
 * Container layouts: Add nested content, use column layout presets, and adjust width, direction, wrapping, alignment, and gaps. Add a tilt, triangle, curve, wave, or arrow shape divider.
 * Text and headings: Add text or headings, choose the HTML tag, style typography, and optionally link the content.
+* Local fonts: Use fonts from the WordPress Font Library in Flexify typography controls.
 * Images: Choose an image size, add a caption or link, and use a featured image or author profile image dynamically.
 * Buttons: Set button text, link behavior, and icon placement. Button text and links can use supported dynamic values.
 * Icons: Group Icon blocks in an Icons block. Choose a Font Awesome icon or upload or paste an SVG; adjust icon styling and add a link.
@@ -82,11 +83,20 @@ No additional WordPress plugin is required for the blocks described here.
 = How do I enable custom breakpoints? =
 Open Flexify Blocks > Settings > Editor Toolkit and turn on Breakpoints Manager. Reload the Block Editor to see its responsive preview controls.
 
+= How do I use a locally hosted font in Flexify Blocks? =
+Go to Flexify Blocks > Settings > Performance. Under Load Google Fonts Locally, turn on Use WordPress fonts and select Open Font Library. Upload a font file or install a Google Font, then activate it. Reload the Block Editor and choose the font marked Local in the block's Typography control. To switch an existing block to the local copy, select that option for the block.
+
+The WordPress Font Library is available from WordPress 6.5 with a block theme and from WordPress 7.0 with a classic theme.
+
 = Do you provide support? =
 Yes, we provide support through WordPress.org forums for free version users.
 
 
 == Changelog ==
+
+= 1.2.3 =
+* New - Use locally hosted WordPress Font Library fonts in Flexify typography controls.
+* New - Open the WordPress Font Library from Performance settings to add and activate fonts.
 
 = 1.2.2 =
 * Fix - Keep existing masonry cards in place with Load More and Infinite Scroll.

@@ -6,6 +6,7 @@ namespace FlexifyBlocks\Admin;
 use FlexifyBlocks\Utils\Helper;
 use FlexifyBlocks\Config\BlockList;
 use FlexifyBlocks\Admin\BlockSettings;
+use FlexifyBlocks\Core\LocalFonts;
 use FlexifyBlocks\Traits\Singleton;
 
 // Exit if accessed directly
@@ -16,13 +17,41 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Admin {
 
     use Singleton;
+
+	private const PAGE_SLUG = 'flexify-blocks';
     
     /**
      * Page slug
      *
      * @var string
      */
-    private $page_slug = 'flexify-blocks';
+    private $page_slug = self::PAGE_SLUG;
+
+	/** Send the person who activated Flexify to its dashboard after core succeeds. */
+	public static function redirect_on_activation( $network_wide ): void {
+		if (
+			$network_wide || is_network_admin() || wp_doing_ajax()
+			|| 'plugins.php' !== ( $GLOBALS['pagenow'] ?? '' )
+			|| 'activate' !== ( $_GET['action'] ?? '' )
+			|| ! current_user_can( 'manage_options' )
+		) {
+			return;
+		}
+
+		// Core sends its success redirect after updating the active plugins list.
+		// Leave activation errors and any other redirects to core.
+		add_filter( 'wp_redirect', static function ( $location ) {
+			if ( wp_parse_url( admin_url( 'plugins.php' ), PHP_URL_PATH ) !== wp_parse_url( $location, PHP_URL_PATH ) ) {
+				return $location;
+			}
+
+			parse_str( (string) wp_parse_url( $location, PHP_URL_QUERY ), $query );
+			if ( 'true' === ( $query['activate'] ?? '' ) && ! isset( $query['error'] ) ) {
+				return admin_url( 'admin.php?page=' . self::PAGE_SLUG );
+			}
+			return $location;
+		} );
+	}
     
     /**
      * Constructor
@@ -40,6 +69,7 @@ class Admin {
         add_action( 'rest_api_init', [ $this, 'register_settings' ] );
         add_action( 'wp_ajax_flbl_save_blocks', [ $this, 'flbl_save_blocks' ] );
         add_action( 'wp_ajax_flbl_save_breakpoints_manager', [ $this, 'save_breakpoints_manager_setting' ] );
+        add_action( 'wp_ajax_flbl_save_local_fonts', [ LocalFonts::class, 'save' ] );
         add_action( 'wp_ajax_flbl_save_container_default', [ \FlexifyBlocks\Core\ContainerDefaults::class, 'save' ] );
         add_action( 'wp_ajax_flbl_get_plugin_changelog', [ $this, 'get_plugin_changelog' ] );
         add_filter( 'wp_redirect', function ( $location ) {
@@ -338,6 +368,7 @@ class Admin {
 
         
 		$blocks = BlockList::instance()->all();
+		$wp_version = get_bloginfo( 'version' );
 		$localizeArray = array(
 			'blocks' => $blocks,
             'completedBlocks' => Helper::get_completed_blocks(),
@@ -354,6 +385,14 @@ class Admin {
 			'logo' => FLBL_URL . 'assets/images/logo.svg',
 			'system_status' => Helper::system_status(),
 			'breakpointsManagerEnabled' => \FlexifyBlocks\Breakpoints\Module::is_enabled(),
+			'localFontsSupported' => LocalFonts::supported(),
+			'localFontsEnabled' => LocalFonts::enabled(),
+			'fontLibrary' => LocalFonts::management_screen(),
+			'localFontsMinimumVersion' => LocalFonts::MINIMUM_WP_VERSION,
+			'classicThemeFontLibraryMinimumVersion' => ! wp_is_block_theme() && version_compare( $wp_version, LocalFonts::CLASSIC_THEME_LIBRARY_WP_VERSION, '<' )
+				? LocalFonts::CLASSIC_THEME_LIBRARY_WP_VERSION : '',
+			'wordpressVersion' => $wp_version,
+			'wordpressUpdatesUrl' => current_user_can( 'update_core' ) ? network_admin_url( 'update-core.php' ) : '',
 			'containerDefaults' => \FlexifyBlocks\Core\ContainerDefaults::values(),
 			'layoutDevices' => \FlexifyBlocks\Breakpoints\BreakPointsManager::layout_devices(),
 		);

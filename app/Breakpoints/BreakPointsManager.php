@@ -275,7 +275,6 @@ final class BreakPointsManager {
 			'after'
 		);
 
-		wp_enqueue_style( 'flexify-bp-editor', FLBL_URL . 'build/breakpoints/index.css', array( 'wp-components' ), FLBL_VERSION );
 		$asset_file = FLBL_DIR . 'build/breakpoints/index.asset.php';
 		$asset      = file_exists( $asset_file )
 			? include $asset_file
@@ -284,6 +283,7 @@ final class BreakPointsManager {
 				'version'      => FLBL_VERSION,
 			);
 
+		wp_enqueue_style( 'flexify-bp-editor', FLBL_URL . 'build/breakpoints/index.css', array( 'wp-components' ), $asset['version'] );
 		wp_enqueue_script(
 			'flexify-bp-editor',
 			FLBL_URL . 'build/breakpoints/index.js',

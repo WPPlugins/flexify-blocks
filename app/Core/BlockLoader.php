@@ -38,6 +38,7 @@ final class BlockLoader {
             );
             wp_localize_script( 'flexify-editor', 'flexifyBlocksData', [
                 'faIconsUrl' => FLBL_URL . 'assets/data/fa-icons.json',
+                'fontPresets' => LocalFonts::options(),
                 'dynamicImagePlaceholderUrl' => FLBL_URL . 'assets/images/placeholder.webp',
             ] );
             wp_enqueue_style(

@@ -12,7 +12,8 @@ class Helper {
 
     public static function get_completed_blocks() {
         // 1. Get the master list of all blocks (slug => data)
-        $allBlocks = BlockList::instance()->all();
+        $catalog = BlockList::instance();
+        $allBlocks = $catalog->all();
 
         // 2. Get the saved active blocks (array of slugs that are enabled)
         $activeBlocks = BlockSettings::get_active_blocks();
@@ -20,7 +21,8 @@ class Helper {
         // 3. Build the final array in the required shape
         $output = [];
 
-        foreach ($allBlocks as $slug => $blockData) {
+        foreach ($allBlocks + $catalog->previews() as $slug => $blockData) {
+            $available = isset( $allBlocks[$slug] );
 
             // Default fields that are always present
             $item = [
@@ -29,7 +31,8 @@ class Helper {
                 'package' => $blockData['package'] ?? 'free',
                 'category' => $blockData['category'] ?? 'content',
                 'badge' => $blockData['badge'] ?? 'free',
-                'status' => (!empty($activeBlocks[$slug])) ? '1' : '0',
+                'available' => $available,
+                'status' => $available && ( $activeBlocks[$slug] ?? $blockData['enabled'] ?? false ) ? '1' : '0',
                 'icon' => $blockData['icon'] ?? FLBL_URL . "assets/icons/{$slug}.svg",
                 'doc' => $blockData['doc'] ?? '#',
                 'demo' => $blockData['demo'] ?? '#',

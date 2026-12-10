@@ -28,6 +28,11 @@ final class App {
 
 			self::$instance->define_constants();
 			self::$instance->load_textdomain();
+			// Extensions register catalog filters before any module reads the catalog.
+			do_action( 'flexify_blocks/ready', self::$version, 1 );
+			if ( ! defined( 'FLBL_PRO_ACTIVE' ) ) {
+				define( 'FLBL_PRO_ACTIVE', false );
+			}
 			self::$instance->register_modules();
 		}
 
@@ -81,6 +86,8 @@ final class App {
 			self::$version = $plugin_data['Version'] ?? '';
 
 			define( 'FLBL_VERSION', self::$version );
+		} else {
+			self::$version = (string) FLBL_VERSION;
 		}
 		if ( ! defined( 'FLBL_DIR' ) ) {
 			define( 'FLBL_DIR', plugin_dir_path( FLBL_FILE ) );
@@ -97,9 +104,7 @@ final class App {
         if (!defined('FLBL_PRO_URL')) {
             define('FLBL_PRO_URL', '#');
         }
-        if (!defined('FLBL_PRO_ACTIVE')) {
-            define('FLBL_PRO_ACTIVE', class_exists('FlexifyBlocksPro\App') ? true : false);
-        }
+
 	}
 
 	/**
@@ -124,7 +129,6 @@ final class App {
 		Core\BlockLoader::instance();
 		Core\BlockStyleManager::instance();
 		Core\SupportSvg::instance();
-		QueryLoop\Module::boot( FLBL_BLOCKS_DIR );
 		Breakpoints\Module::boot();
 
 		// Theme support fallback.

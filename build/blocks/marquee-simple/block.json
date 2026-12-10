@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/marquee",
+  "version": "1.2.4",
+  "title": "Marquee",
+  "category": "flexify-blocks",
+  "icon": "controls-repeat",
+  "description": "A simple, seamless infinite marquee. Build every item with native blocks.",
+  "keywords": [
+    "marquee",
+    "ticker",
+    "scroll",
+    "logos",
+    "infinite"
+  ],
+  "textdomain": "flexify-blocks",
+  "allowedBlocks": [
+    "flexify-blocks/marquee-item"
+  ],
+  "supports": {
+    "anchor": true,
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css",
+  "viewScript": "flexify-marquee-engine"
+}

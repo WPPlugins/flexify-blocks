@@ -8,10 +8,10 @@
  * @var string   $content    Block content (unused).
  * @var WP_Block $block      Block instance.
  *
- * @package FlexifyBlocks\QueryLoop
+ * @package FlexifyBlocks\Blocks\QueryLoop
  */
 
-use FlexifyBlocks\QueryLoop\Query\QueryState;
+use FlexifyBlocks\Blocks\QueryLoop\Query\QueryState;
 
 defined( 'ABSPATH' ) || exit;
 

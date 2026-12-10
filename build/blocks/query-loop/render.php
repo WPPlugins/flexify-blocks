@@ -4,21 +4,21 @@
  *
  * Runs the ONE query, puts its state on the stack so the child blocks (template, pagination, no-results) can
  * read it, renders those children and prints the wrapper. Registered with `skip_inner_blocks`
- * (see app/QueryLoop/Module.php), so the children are rendered here, by hand, while the state is on the stack.
+ * (see app/Blocks/QueryLoop/Module.php), so the children are rendered here, by hand, while the state is on the stack.
  *
  * @var array    $attributes Block attributes.
  * @var string   $content    Block content (unused – the inner blocks are rendered below).
  * @var WP_Block $block      Block instance.
  *
- * @package FlexifyBlocks\QueryLoop
+ * @package FlexifyBlocks\Blocks\QueryLoop
  */
 
-use FlexifyBlocks\QueryLoop\Query\BlockTree;
-use FlexifyBlocks\QueryLoop\Query\Fragment;
-use FlexifyBlocks\QueryLoop\Query\QueryBuilder;
-use FlexifyBlocks\QueryLoop\Query\QueryRunner;
-use FlexifyBlocks\QueryLoop\Query\QueryState;
-use FlexifyBlocks\QueryLoop\Support\InnerBlockRenderer;
+use FlexifyBlocks\Blocks\QueryLoop\Query\BlockTree;
+use FlexifyBlocks\Blocks\QueryLoop\Query\Fragment;
+use FlexifyBlocks\Blocks\QueryLoop\Query\QueryBuilder;
+use FlexifyBlocks\Blocks\QueryLoop\Query\QueryRunner;
+use FlexifyBlocks\Blocks\QueryLoop\Query\QueryState;
+use FlexifyBlocks\Blocks\QueryLoop\Support\InnerBlockRenderer;
 
 defined( 'ABSPATH' ) || exit;
 

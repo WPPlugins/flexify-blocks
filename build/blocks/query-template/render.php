@@ -3,7 +3,7 @@
  * Query Template – prints the inner blocks once per post of the loop's query.
  *
  * It never queries: it walks the WP_Query the loop already ran (QueryState), so core's "one extra query
- * per template" does not happen. Registered with `skip_inner_blocks` (see app/QueryLoop/Module.php), so the
+ * per template" does not happen. Registered with `skip_inner_blocks` (see app/Blocks/QueryLoop/Module.php), so the
  * inner blocks are rendered here, once per post.
  *
  * Sections: 1 state & settings · 2 items · 3 output
@@ -12,11 +12,11 @@
  * @var string   $content    Block content (unused).
  * @var WP_Block $block      Block instance.
  *
- * @package FlexifyBlocks\QueryLoop
+ * @package FlexifyBlocks\Blocks\QueryLoop
  */
 
-use FlexifyBlocks\QueryLoop\Query\QueryState;
-use FlexifyBlocks\QueryLoop\Support\BlockContext;
+use FlexifyBlocks\Blocks\QueryLoop\Query\QueryState;
+use FlexifyBlocks\Blocks\QueryLoop\Support\BlockContext;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -69,7 +69,7 @@ if ( $needs_thumbnails ) {
  * The inner blocks are rendered like core's Post Template does it: an unregistered block name means
  * "render only the inner content" (no wrapper, no block supports) and `dynamic => false` skips any
  * render_callback. The per-item context is also forced through an early `render_block_context` filter
- * (see includes/Support/BlockContext.php).
+ * (see app/Blocks/QueryLoop/Support/BlockContext.php).
  * ------------------------------------------------------------------------------------------------ */
 
 // The state is authoritative for "which loop am I in": block context can be polluted by an outer loop's filter.

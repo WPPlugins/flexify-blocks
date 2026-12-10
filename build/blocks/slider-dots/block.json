@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.3/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/slider-dots",
+  "title": "Slider Dots",
+  "category": "flexify-blocks",
+  "icon": "ellipsis",
+  "description": "Clickable dots for navigating slide pages.",
+  "textdomain": "flexify-blocks",
+  "attributes": {
+    "blockID": {
+      "type": "string",
+      "default": ""
+    },
+    "dotGap": {
+      "type": "object",
+      "default": {
+        "desktop": {
+          "val": 10,
+          "unit": "px"
+        }
+      }
+    },
+    "dotRadius": {
+      "type": "object"
+    },
+    "dotStates": {
+      "type": "object",
+      "default": {}
+    }
+  },
+  "supports": {
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "ancestor": [
+    "flexify-blocks/slider"
+  ]
+}

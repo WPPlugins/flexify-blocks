@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.3/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/slider-item",
+  "title": "Slider Item",
+  "category": "flexify-blocks",
+  "icon": "slides",
+  "description": "A slide with a Flexify Container for its content and styling.",
+  "textdomain": "flexify-blocks",
+  "parent": [
+    "flexify-blocks/slider-wrapper"
+  ],
+  "supports": {
+    "html": false
+  },
+  "editorScript": "file:./index.js"
+}

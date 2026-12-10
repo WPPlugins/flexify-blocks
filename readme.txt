@@ -2,9 +2,9 @@
 Contributors: wpflexify
 Tags: block editor, blocks, gutenberg blocks, dynamic content, wordpress blocks
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -15,6 +15,10 @@ Build responsive layouts and show dynamic post content with container, text, hea
 Flexify Blocks adds blocks to the WordPress Block Editor for arranging page content, styling layouts, displaying dynamic post and author information, and querying posts.
 
 Use Advanced Query Loop to build custom, inherited, or hand-picked post queries. Filter results by post type, taxonomy, author, date, metadata, and related terms. Design repeated query items with responsive layouts, then add page numbers, Previous/Next links, Load More, or Infinite Scroll pagination.
+
+Use Marquee to create an animated strip of native blocks. Add Marquee Items, adjust speed and spacing, and offer visitors a playback control.
+
+Choose Advanced Slider or Advanced Carousel from the block inserter. Advanced Carousel starts with three visible slides on desktop, two on tablet, and one on mobile. Both use Slider Items in a Slider Wrapper and support navigation arrows, dots, a counter, a progress bar, and a scrollbar. Use Interactive Preview to test playback in the editor.
 
 Use the Container block to organize core WordPress blocks and Flexify Blocks in nested layouts. Add Text, Heading, Image, Button, and Icon blocks for common page content. The Icons block groups Icon blocks together.
 
@@ -28,6 +32,9 @@ No additional WordPress plugin is required. Insert Flexify Blocks from the Block
 
 == Features ==
 
+* Marquee: Build a looping strip of native blocks with adjustable speed, spacing, and playback controls.
+* Advanced Slider: Build a slider with custom slides, navigation, and an interactive editor preview.
+* Advanced Carousel: Display several slides side by side and adjust how many are visible at each screen size.
 * Advanced Query Loop: Query posts with custom, inherited, or hand-picked sources; filter results and display them with responsive layouts and pagination options.
 * Query layouts: Design repeated query items as a grid, auto layout, list, or masonry layout. Use Previous/Next, page numbers, Load More, or Infinite Scroll pagination.
 * Container layouts: Add nested content, use column layout presets, and adjust width, direction, wrapping, alignment, and gaps. Add a tilt, triangle, curve, wave, or arrow shape divider.
@@ -47,7 +54,7 @@ No additional WordPress plugin is required. Insert Flexify Blocks from the Block
 
 1. In your WordPress dashboard, go to Plugins > Add New Plugin and search for Flexify Blocks. Select Install Now, then Activate.
 2. Create or edit a page or post using the WordPress Block Editor.
-3. Select the inserter (+), search for a block such as Advanced Query Loop, Container, Text, Heading, Image, Button, Icons, or Offcanvas, and insert it.
+3. Select the inserter (+), search for a block such as Marquee, Advanced Slider, Advanced Carousel, Advanced Query Loop, Container, Text, Heading, Image, Button, Icons, or Offcanvas, and insert it.
 4. To add an individual Icon block, first insert the Icons block, then add an Icon inside it. To create columns, insert a Container and choose a layout preset or add blocks inside it.
 5. Select a block and adjust its content and appearance in the settings sidebar.
 6. To use custom responsive previews, open Flexify Blocks > Settings > Editor Toolkit and enable Breakpoints Manager.
@@ -93,6 +100,10 @@ Yes, we provide support through WordPress.org forums for free version users.
 
 
 == Changelog ==
+
+= 1.2.4 =
+* New - Add Marquee and Marquee Item for scrolling content with adjustable speed, spacing, and a pause button.
+* New - Add Advanced Slider and its Advanced Carousel variation, with separate inserter entries and eight shared child blocks.
 
 = 1.2.3 =
 * New - Use locally hosted WordPress Font Library fonts in Flexify typography controls.

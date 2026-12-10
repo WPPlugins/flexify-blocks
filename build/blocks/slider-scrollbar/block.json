@@ -1,0 +1,78 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.3/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/slider-scrollbar",
+  "title": "Slider Scrollbar",
+  "category": "flexify-blocks",
+  "icon": "minus",
+  "description": "A draggable track for navigating the nearest Advanced Slider. One per slider.",
+  "textdomain": "flexify-blocks",
+  "attributes": {
+    "blockID": {
+      "type": "string",
+      "default": ""
+    },
+    "cssId": {
+      "type": "string",
+      "default": ""
+    },
+    "cssClasses": {
+      "type": "string",
+      "default": ""
+    },
+    "trackColor": {
+      "type": "object"
+    },
+    "indicatorColor": {
+      "type": "object"
+    },
+    "hoverPaint": {
+      "type": "object"
+    },
+    "barWidth": {
+      "type": "object"
+    },
+    "barHeight": {
+      "type": "object"
+    },
+    "barRadius": {
+      "type": "object"
+    },
+    "orientation": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "horizontal",
+        "vertical"
+      ],
+      "default": "auto"
+    },
+    "hide": {
+      "type": "boolean",
+      "default": false
+    },
+    "draggable": {
+      "type": "boolean",
+      "default": true
+    },
+    "dragBehavior": {
+      "type": "string",
+      "enum": [
+        "steps",
+        "free"
+      ],
+      "default": "steps"
+    },
+    "snapOnRelease": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "supports": {
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "ancestor": [
+    "flexify-blocks/slider"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.3/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/slider-counter",
+  "title": "Slide Counter",
+  "category": "flexify-blocks",
+  "icon": "editor-ol",
+  "description": "Shows the active slide number and total slide count.",
+  "textdomain": "flexify-blocks",
+  "attributes": {
+    "blockID": {
+      "type": "string",
+      "default": ""
+    },
+    "cssId": {
+      "type": "string",
+      "default": ""
+    },
+    "cssClasses": {
+      "type": "string",
+      "default": ""
+    },
+    "counterColor": {
+      "type": "object"
+    },
+    "counterTypography": {
+      "type": "object"
+    }
+  },
+  "supports": {
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "ancestor": [
+    "flexify-blocks/slider"
+  ]
+}

@@ -2,18 +2,18 @@
 /**
  * Query No Results – its inner blocks, printed only when the loop's query is empty.
  *
- * Registered with `skip_inner_blocks` (see app/QueryLoop/Module.php): the inner blocks are only rendered
+ * Registered with `skip_inner_blocks` (see app/Blocks/QueryLoop/Module.php): the inner blocks are only rendered
  * here, when they are really needed.
  *
  * @var array    $attributes Block attributes.
  * @var string   $content    Block content (unused).
  * @var WP_Block $block      Block instance.
  *
- * @package FlexifyBlocks\QueryLoop
+ * @package FlexifyBlocks\Blocks\QueryLoop
  */
 
-use FlexifyBlocks\QueryLoop\Query\QueryState;
-use FlexifyBlocks\QueryLoop\Support\InnerBlockRenderer;
+use FlexifyBlocks\Blocks\QueryLoop\Query\QueryState;
+use FlexifyBlocks\Blocks\QueryLoop\Support\InnerBlockRenderer;
 
 defined( 'ABSPATH' ) || exit;
 

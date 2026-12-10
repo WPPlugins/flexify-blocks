@@ -552,28 +552,11 @@ class Admin {
             }
         }
 
-        $blocks = is_array( $blocks ) ? $blocks : [];
-        
-		$activeBlocks = BlockSettings::get_active_blocks();
-
-		if (!is_array($blocks)) {
-			wp_send_json_error(['message' => 'Invalid block data'], 400);
-			return;
-		}
-
-		if ($activeBlocks) {
-			foreach ($blocks as $key => $value) {
-				if ($value === true) {
-					$activeBlocks[$key] = true;
-				} else {
-					$activeBlocks[$key] = false;
-				}
-			}
-
-			$blocks = $activeBlocks;
-		}
-
-		$updated = BlockSettings::update_active_blocks($blocks);
+		$catalog = BlockList::instance()->all();
+		$changes = array_filter( array_intersect_key( $blocks, $catalog ), 'is_bool' );
+		$active_blocks = BlockSettings::get_active_blocks();
+		$settings = array_replace( $active_blocks, $changes );
+		$updated = $settings === $active_blocks || BlockSettings::update_active_blocks( $settings );
 
 		if ($updated) {
 			wp_send_json_success(['message' => 'Blocks updated successfully']);

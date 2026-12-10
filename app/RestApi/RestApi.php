@@ -66,8 +66,8 @@ class RestApi {
                     }
 
                     return array(
-                        'published' => esc_url_raw( \FlexifyBlocks\DynamicContent\DynamicTextResolver::date_archive_link( $post ) ),
-                        'modified'  => esc_url_raw( \FlexifyBlocks\DynamicContent\DynamicTextResolver::date_archive_link( $post, true ) ),
+                        'published' => esc_url_raw( \FlexifyBlocks\Blocks\DynamicContent\DynamicTextResolver::date_archive_link( $post ) ),
+                        'modified'  => esc_url_raw( \FlexifyBlocks\Blocks\DynamicContent\DynamicTextResolver::date_archive_link( $post, true ) ),
                     );
                 },
                 'schema'       => array(

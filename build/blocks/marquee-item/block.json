@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/marquee-item",
+  "version": "4.4.2",
+  "title": "Marquee Item",
+  "category": "flexify-blocks",
+  "icon": "align-center",
+  "description": "A single marquee item. Add any blocks inside. Works in a Marquee and in an Advanced Marquee track.",
+  "parent": [
+    "flexify-blocks/marquee",
+    "flexify-blocks/marquee-track"
+  ],
+  "textdomain": "flexify-blocks",
+  "supports": {
+    "anchor": true,
+    "html": false,
+    "reusable": false
+  },
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css"
+}

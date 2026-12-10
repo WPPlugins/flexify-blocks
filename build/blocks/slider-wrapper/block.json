@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.3/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/slider-wrapper",
+  "title": "Slider Wrapper",
+  "category": "flexify-blocks",
+  "icon": "screenoptions",
+  "description": "Holds this slider’s ordered items. Move it into a layout block to change the composition.",
+  "textdomain": "flexify-blocks",
+  "supports": {
+    "html": false,
+    "inserter": false,
+    "reusable": false
+  },
+  "editorScript": "file:./index.js",
+  "ancestor": [
+    "flexify-blocks/slider"
+  ]
+}

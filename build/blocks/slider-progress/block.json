@@ -1,0 +1,55 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.3/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/slider-progress",
+  "title": "Slider Progressbar",
+  "category": "flexify-blocks",
+  "icon": "minus",
+  "description": "Tracks the slider’s position during swipes and transitions.",
+  "textdomain": "flexify-blocks",
+  "attributes": {
+    "blockID": {
+      "type": "string",
+      "default": ""
+    },
+    "cssId": {
+      "type": "string",
+      "default": ""
+    },
+    "cssClasses": {
+      "type": "string",
+      "default": ""
+    },
+    "trackColor": {
+      "type": "object"
+    },
+    "indicatorColor": {
+      "type": "object"
+    },
+    "barWidth": {
+      "type": "object"
+    },
+    "barHeight": {
+      "type": "object"
+    },
+    "barRadius": {
+      "type": "object"
+    },
+    "orientation": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "horizontal",
+        "vertical"
+      ],
+      "default": "auto"
+    }
+  },
+  "supports": {
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "ancestor": [
+    "flexify-blocks/slider"
+  ]
+}

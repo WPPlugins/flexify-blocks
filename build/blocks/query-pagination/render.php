@@ -9,11 +9,11 @@
  * @var string   $content    Rendered inner blocks.
  * @var WP_Block $block      Block instance.
  *
- * @package FlexifyBlocks\QueryLoop
+ * @package FlexifyBlocks\Blocks\QueryLoop
  */
 
-use FlexifyBlocks\QueryLoop\Query\BlockTree;
-use FlexifyBlocks\QueryLoop\Query\QueryState;
+use FlexifyBlocks\Blocks\QueryLoop\Query\BlockTree;
+use FlexifyBlocks\Blocks\QueryLoop\Query\QueryState;
 
 defined( 'ABSPATH' ) || exit;
 

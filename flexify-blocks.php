@@ -5,7 +5,7 @@
  * Description: Lightweight, SEO-friendly blocks, patterns, and templates for Gutenberg, bringing a faster, more powerful page-building experience to the WordPress block editor.
  * Author:      WpFlexify
  * Author URI:  https://wpflexify.com/
- * Version:     1.2.3
+ * Version:     1.2.4
  * Requires at least: 6.3
  * Requires PHP: 7.4
  * Text Domain: flexify-blocks

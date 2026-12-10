@@ -1,0 +1,1 @@
+.flbl_marquee--editor .flbl_marquee_item{outline:1px dashed rgba(0,0,0,.2);outline-offset:-1px}.flbl_marquee--editor .flbl_marquee__viewport:not(:has(.flbl_marquee_item)){min-height:56px}.flbl_marquee--editor .flbl_marquee__set[data-flbl-clone]{pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.flbl_marquee__upgrade{padding:0 16px 16px}

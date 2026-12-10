@@ -1,7 +1,7 @@
 <?php
 
-use FlexifyBlocks\DynamicContent\DynamicLinkResolver;
-use FlexifyBlocks\DynamicContent\DynamicTextResolver;
+use FlexifyBlocks\Blocks\DynamicContent\DynamicLinkResolver;
+use FlexifyBlocks\Blocks\DynamicContent\DynamicTextResolver;
 
 /**
  * Render the Text block when dynamic content or a dynamic link is enabled.

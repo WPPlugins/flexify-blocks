@@ -2,7 +2,9 @@
 
 namespace FlexifyBlocks\Config;
 
-
+use FlexifyBlocks\Blocks\QueryLoop\Module as QueryLoopModule;
+use FlexifyBlocks\Blocks\Slider\Module as SliderModule;
+use FlexifyBlocks\Blocks\Marquee\Module as MarqueeModule;
 use FlexifyBlocks\Traits\Singleton;
 
 defined( 'ABSPATH' ) || exit;
@@ -119,18 +121,18 @@ class BlockList {
             ],
 
             'query-loop' => [
-				'title'    => 'Advanced Query Loop',
+                'title'    => 'Advanced Query Loop',
                 'category' => 'content',
                 'package'  => 'free',
                 'icon'     => FLBL_URL . 'assets/icons/query-loop.svg',
                 'badge'    => 'free',
                 'enabled'  => true,
-				'complete' => true,
+                'complete' => true,
+                'module'   => QueryLoopModule::class,
                 'child'    => false,
                 'docs'     => '',
                 'demo'     => '',
             ],
-
             'navigation' => [
                 'title'    => 'Navigation',
                 'category' => 'navigation',
@@ -156,6 +158,45 @@ class BlockList {
                 'docs'     => '',
                 'demo'     => '',
             ],
+            'slider' => [
+                'title'    => 'Advanced Slider',
+                'category' => 'content',
+                'package'  => 'free',
+                'icon'     => FLBL_URL . 'assets/icons/slider.svg',
+                'badge'    => 'free',
+                'enabled'  => true,
+                'complete' => true,
+                'module'   => SliderModule::class,
+                'child'    => false,
+                'docs'     => '',
+                'demo'     => '',
+            ],
+            'carousel' => [
+                'title'    => 'Advanced Carousel',
+                'category' => 'content',
+                'package'  => 'free',
+                'icon'     => FLBL_URL . 'assets/icons/carousel.svg',
+                'badge'    => 'free',
+                'enabled'  => true,
+                'complete' => true,
+                'module'   => SliderModule::class,
+                'child'    => false,
+                'docs'     => '',
+                'demo'     => '',
+            ],
+            'marquee-simple' => [
+                'title'    => 'Marquee',
+                'category' => 'content',
+                'package'  => 'free',
+                'icon'     => FLBL_URL . 'assets/icons/marquee.svg',
+                'badge'    => 'free',
+                'enabled'  => true,
+                'complete' => true,
+                'module'   => MarqueeModule::class,
+                'child'    => false,
+                'docs'     => '',
+                'demo'     => '',
+            ],
 
         ];
 
@@ -170,6 +211,22 @@ class BlockList {
      */
     public function all(): array {
         return $this->blocks;
+    }
+
+    /**
+     * Dashboard previews for blocks supplied by an optional add-on.
+     */
+    public function previews(): array {
+        return [
+            'marquee' => [
+                'title'    => __( 'Advanced Marquee', 'flexify-blocks' ),
+                'category' => 'content',
+                'package'  => 'pro',
+                'badge'    => 'pro',
+                'icon'     => FLBL_URL . 'assets/icons/advanced-marquee.svg',
+                'complete' => true,
+            ],
+        ];
     }
 
     /**

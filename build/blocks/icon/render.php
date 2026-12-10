@@ -1,6 +1,6 @@
 <?php
 
-use FlexifyBlocks\DynamicContent\DynamicLinkResolver;
+use FlexifyBlocks\Blocks\DynamicContent\DynamicLinkResolver;
 use FlexifyBlocks\Core\SupportSvg;
 
 /**

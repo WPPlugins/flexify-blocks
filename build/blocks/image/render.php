@@ -1,7 +1,7 @@
 <?php
 
-use FlexifyBlocks\DynamicContent\DynamicImageResolver;
-use FlexifyBlocks\DynamicContent\DynamicLinkResolver;
+use FlexifyBlocks\Blocks\DynamicContent\DynamicImageResolver;
+use FlexifyBlocks\Blocks\DynamicContent\DynamicLinkResolver;
 
 /** @var array    $attributes Block attributes. */
 /** @var string   $content    Saved markup for a static block. */

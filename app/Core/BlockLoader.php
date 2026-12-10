@@ -74,53 +74,51 @@ final class BlockLoader {
 
 		return $pre_render;
 	}
-    
+
 	public function register_all_blocks() {
+		$blocks_list   = BlockList::instance()->all();
+		$active_blocks = BlockSettings::get_active_blocks();
 
-		$blocks_list = BlockList::instance()->all();
-        $active_blocks = BlockSettings::get_active_blocks();
+		foreach ( $blocks_list as $slug => $block ) {
+			if ( true !== ( $block['complete'] ?? false ) ) {
+				continue;
+			}
+			if ( array_key_exists( $slug, $active_blocks ) && ! $active_blocks[ $slug ] ) {
+				continue;
+			}
 
-		if (!empty($blocks_list)) {
-			foreach ($blocks_list as $slug => $block) {
-				// The Query Loop module registers the parent and its required child blocks as one feature.
-				if ( 'query-loop' === $slug ) {
-					continue;
-				}
+			// The module registers the parent and its child blocks together.
+			if ( isset( $block['module'] ) ) {
+				$block['module']::register_blocks();
+				continue;
+			}
 
-				$complete = $block['complete'];
-				if (is_array($active_blocks) && !empty($active_blocks)) {
-					if (array_key_exists($slug, $active_blocks) && !$active_blocks[$slug]) {
-						continue;
-					}
-				}
-				if ($complete !== true) {
-					continue;
-				}
-				$blocks_dir = FLBL_BLOCKS_DIR . $slug;
+			$blocks_dir = FLBL_BLOCKS_DIR . $slug;
+			if ( ! file_exists( $blocks_dir ) ) {
+				continue;
+			}
 
-				if (!file_exists($blocks_dir)) {
-					continue;
-				}
-
-				$registered = register_block_type($blocks_dir);
-				if ( 'container' === $slug && $registered && ! empty( $registered->editor_script_handles[0] ) ) {
-					$handle = $registered->editor_script_handles[0];
-					add_action( 'enqueue_block_editor_assets', static function () use ( $handle ) {
-						wp_localize_script( $handle, 'flblContainerDefaults', ContainerDefaults::values() );
-					} );
-				}
-				if ( 'navigation' === $slug && $registered && ! empty( $registered->style_handles[0] ) ) {
-					$handle = $registered->style_handles[0];
-					add_action( 'wp_enqueue_scripts', static function () use ( $handle ) {
-						$widths = BreakpointsModule::is_enabled()
-							? array_column( BreakPointsManager::layout_devices(), 'maxWidth', 'id' )
-							: array();
-						wp_add_inline_style( $handle, sprintf(
-							'@media (max-width: %dpx) { .flbl-navigation { --flbl-navigation-mobile-toggle: flex; --flbl-navigation-inline-menu: none; } }',
-							$widths['mobile-portrait'] ?? 480
-						) );
-					} );
-				}
+			$registered = register_block_type( $blocks_dir );
+			if ( ! $registered ) {
+				continue;
+			}
+			if ( 'container' === $slug && ! empty( $registered->editor_script_handles[0] ) ) {
+				$handle = $registered->editor_script_handles[0];
+				add_action( 'enqueue_block_editor_assets', static function () use ( $handle ) {
+					wp_localize_script( $handle, 'flblContainerDefaults', ContainerDefaults::values() );
+				} );
+			}
+			if ( 'navigation' === $slug && ! empty( $registered->style_handles[0] ) ) {
+				$handle = $registered->style_handles[0];
+				add_action( 'wp_enqueue_scripts', static function () use ( $handle ) {
+					$widths = BreakpointsModule::is_enabled()
+						? array_column( BreakPointsManager::layout_devices(), 'maxWidth', 'id' )
+						: array();
+					wp_add_inline_style( $handle, sprintf(
+						'@media (max-width: %dpx) { .flbl-navigation { --flbl-navigation-mobile-toggle: flex; --flbl-navigation-inline-menu: none; } }',
+						$widths['mobile-portrait'] ?? 480
+					) );
+				} );
 			}
 		}
 	}

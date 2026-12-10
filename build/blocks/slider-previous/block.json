@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.3/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/slider-previous",
+  "title": "Previous Button",
+  "category": "flexify-blocks",
+  "icon": "arrow-left-alt2",
+  "description": "Moves to the previous group of slides.",
+  "textdomain": "flexify-blocks",
+  "attributes": {
+    "icon": {
+      "type": "object"
+    },
+    "iconRotation": {
+      "type": "number"
+    },
+    "iconHoverRotation": {
+      "type": "number"
+    }
+  },
+  "supports": {
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "ancestor": [
+    "flexify-blocks/slider"
+  ]
+}

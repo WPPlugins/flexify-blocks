@@ -1,0 +1,1 @@
+(()=>{"use strict";const t=window.wp.element;window.flblSliderEditor.context=(0,t.createContext)(null)})();

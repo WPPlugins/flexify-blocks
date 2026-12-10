@@ -1,0 +1,202 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.3/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/slider",
+  "title": "Advanced Slider",
+  "category": "flexify-blocks",
+  "icon": "images-alt2",
+  "description": "Create stunning sliders and carousels with powerful layouts, transitions, animations, and advanced customization controls.",
+  "textdomain": "flexify-blocks",
+  "attributes": {
+    "blockID": {
+      "type": "string",
+      "default": ""
+    },
+    "arrowStyles": {
+      "type": "object",
+      "default": {}
+    },
+    "presentation": {
+      "type": "string",
+      "enum": [
+        "slider",
+        "carousel"
+      ],
+      "default": "slider"
+    },
+    "alternatePresentation": {
+      "type": "object"
+    },
+    "eager": {
+      "type": "boolean",
+      "default": false
+    },
+    "layout": {
+      "type": "object",
+      "default": {}
+    },
+    "effect": {
+      "type": "string",
+      "enum": [
+        "slide",
+        "fade",
+        "cube",
+        "coverflow",
+        "flip",
+        "creative",
+        "cards"
+      ],
+      "default": "slide"
+    },
+    "motion": {
+      "type": "string",
+      "enum": [
+        "stop",
+        "rewind",
+        "loop"
+      ],
+      "default": "loop"
+    },
+    "orientation": {
+      "type": "string",
+      "enum": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "horizontal"
+    },
+    "verticalHeight": {
+      "type": "object",
+      "default": {}
+    },
+    "cardsRotate": {
+      "type": "boolean",
+      "default": true
+    },
+    "cardsAngle": {
+      "type": "number",
+      "default": 2
+    },
+    "cardsOffset": {
+      "type": "number",
+      "default": 8
+    },
+    "cardsShadows": {
+      "type": "boolean",
+      "default": true
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "inherit",
+        "ltr",
+        "rtl"
+      ],
+      "default": "inherit"
+    },
+    "verticalAlign": {
+      "type": "string",
+      "enum": [
+        "start",
+        "center",
+        "end"
+      ],
+      "default": "start"
+    },
+    "centered": {
+      "type": "boolean",
+      "default": false
+    },
+    "speed": {
+      "type": "number",
+      "default": 500
+    },
+    "drag": {
+      "type": "boolean",
+      "default": true
+    },
+    "mouseDrag": {
+      "type": "boolean",
+      "default": true
+    },
+    "threshold": {
+      "type": "number",
+      "default": 5
+    },
+    "grab": {
+      "type": "boolean",
+      "default": false
+    },
+    "wheel": {
+      "type": "boolean",
+      "default": false
+    },
+    "keyboard": {
+      "type": "boolean",
+      "default": true
+    },
+    "free": {
+      "type": "boolean",
+      "default": false
+    },
+    "sticky": {
+      "type": "boolean",
+      "default": false
+    },
+    "autoplay": {
+      "type": "boolean",
+      "default": false
+    },
+    "autoStart": {
+      "type": "boolean",
+      "default": true
+    },
+    "reverseAutoplay": {
+      "type": "boolean",
+      "default": false
+    },
+    "delay": {
+      "type": "number",
+      "default": 500
+    },
+    "hoverPause": {
+      "type": "boolean",
+      "default": true
+    },
+    "stopOnInteraction": {
+      "type": "boolean",
+      "default": true
+    },
+    "stopAtEnd": {
+      "type": "boolean",
+      "default": false
+    },
+    "creativeStyle": {
+      "type": "string",
+      "enum": [
+        "depth",
+        "push",
+        "reveal"
+      ],
+      "default": "depth"
+    },
+    "label": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "anchor": true
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": [
+    "flexify-blocks-slider-style",
+    "flexify-blocks-slider-canvas"
+  ],
+  "viewScript": "flexify-blocks-slider-view"
+}

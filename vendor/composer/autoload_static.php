@@ -9,7 +9,7 @@ class ComposerStaticInit8577e8d1d5190dc38df65d203cb3f6b3
     public static $prefixLengthsPsr4 = array (
         'F' =>
         array (
-            'FlexifyBlocks\\' => 11,
+            'FlexifyBlocks\\' => 14,
         ),
     );
 
@@ -22,6 +22,43 @@ class ComposerStaticInit8577e8d1d5190dc38df65d203cb3f6b3
 
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
+        'FlexifyBlocks\\Admin\\Admin' => __DIR__ . '/../..' . '/app/Admin/Admin.php',
+        'FlexifyBlocks\\Admin\\BlockSettings' => __DIR__ . '/../..' . '/app/Admin/BlockSettings.php',
+        'FlexifyBlocks\\App' => __DIR__ . '/../..' . '/app/App.php',
+        'FlexifyBlocks\\Blocks\\DynamicContent\\DynamicImageResolver' => __DIR__ . '/../..' . '/app/Blocks/DynamicContent/DynamicImageResolver.php',
+        'FlexifyBlocks\\Blocks\\DynamicContent\\DynamicLinkResolver' => __DIR__ . '/../..' . '/app/Blocks/DynamicContent/DynamicLinkResolver.php',
+        'FlexifyBlocks\\Blocks\\DynamicContent\\DynamicTextResolver' => __DIR__ . '/../..' . '/app/Blocks/DynamicContent/DynamicTextResolver.php',
+        'FlexifyBlocks\\Blocks\\QueryLoop\\Module' => __DIR__ . '/../..' . '/app/Blocks/QueryLoop/Module.php',
+        'FlexifyBlocks\\Blocks\\QueryLoop\\Query\\BlockTree' => __DIR__ . '/../..' . '/app/Blocks/QueryLoop/Query/BlockTree.php',
+        'FlexifyBlocks\\Blocks\\QueryLoop\\Query\\ContextResolver' => __DIR__ . '/../..' . '/app/Blocks/QueryLoop/Query/ContextResolver.php',
+        'FlexifyBlocks\\Blocks\\QueryLoop\\Query\\Fragment' => __DIR__ . '/../..' . '/app/Blocks/QueryLoop/Query/Fragment.php',
+        'FlexifyBlocks\\Blocks\\QueryLoop\\Query\\QueryBuilder' => __DIR__ . '/../..' . '/app/Blocks/QueryLoop/Query/QueryBuilder.php',
+        'FlexifyBlocks\\Blocks\\QueryLoop\\Query\\QueryRunner' => __DIR__ . '/../..' . '/app/Blocks/QueryLoop/Query/QueryRunner.php',
+        'FlexifyBlocks\\Blocks\\QueryLoop\\Query\\QueryState' => __DIR__ . '/../..' . '/app/Blocks/QueryLoop/Query/QueryState.php',
+        'FlexifyBlocks\\Blocks\\QueryLoop\\Query\\Tokens' => __DIR__ . '/../..' . '/app/Blocks/QueryLoop/Query/Tokens.php',
+        'FlexifyBlocks\\Blocks\\QueryLoop\\Rest\\RestController' => __DIR__ . '/../..' . '/app/Blocks/QueryLoop/Rest/RestController.php',
+        'FlexifyBlocks\\Blocks\\QueryLoop\\Support\\BlockContext' => __DIR__ . '/../..' . '/app/Blocks/QueryLoop/Support/BlockContext.php',
+        'FlexifyBlocks\\Blocks\\QueryLoop\\Support\\InnerBlockRenderer' => __DIR__ . '/../..' . '/app/Blocks/QueryLoop/Support/InnerBlockRenderer.php',
+        'FlexifyBlocks\\Blocks\\Slider\\Assets' => __DIR__ . '/../..' . '/app/Blocks/Slider/Assets.php',
+        'FlexifyBlocks\\Blocks\\Slider\\Layout' => __DIR__ . '/../..' . '/app/Blocks/Slider/Layout.php',
+        'FlexifyBlocks\\Blocks\\Slider\\Module' => __DIR__ . '/../..' . '/app/Blocks/Slider/Module.php',
+        'FlexifyBlocks\\Blocks\\Slider\\Render\\ControlBlocks' => __DIR__ . '/../..' . '/app/Blocks/Slider/Render/ControlBlocks.php',
+        'FlexifyBlocks\\Blocks\\Slider\\Render\\InitialControls' => __DIR__ . '/../..' . '/app/Blocks/Slider/Render/InitialControls.php',
+        'FlexifyBlocks\\Blocks\\Slider\\Render\\Labels' => __DIR__ . '/../..' . '/app/Blocks/Slider/Render/Labels.php',
+        'FlexifyBlocks\\Blocks\\Slider\\Render\\Slider' => __DIR__ . '/../..' . '/app/Blocks/Slider/Render/Slider.php',
+        'FlexifyBlocks\\Blocks\\Slider\\Render\\SliderWrapper' => __DIR__ . '/../..' . '/app/Blocks/Slider/Render/SliderWrapper.php',
+        'FlexifyBlocks\\Blocks\\Slider\\Render\\Slots' => __DIR__ . '/../..' . '/app/Blocks/Slider/Render/Slots.php',
+        'FlexifyBlocks\\Breakpoints\\BreakPointsManager' => __DIR__ . '/../..' . '/app/Breakpoints/BreakPointsManager.php',
+        'FlexifyBlocks\\Breakpoints\\Module' => __DIR__ . '/../..' . '/app/Breakpoints/Module.php',
+        'FlexifyBlocks\\Config\\BlockList' => __DIR__ . '/../..' . '/app/Config/BlockList.php',
+        'FlexifyBlocks\\Core\\BlockLoader' => __DIR__ . '/../..' . '/app/Core/BlockLoader.php',
+        'FlexifyBlocks\\Core\\BlockStyleManager' => __DIR__ . '/../..' . '/app/Core/BlockStyleManager.php',
+        'FlexifyBlocks\\Core\\ContainerDefaults' => __DIR__ . '/../..' . '/app/Core/ContainerDefaults.php',
+        'FlexifyBlocks\\Core\\LocalFonts' => __DIR__ . '/../..' . '/app/Core/LocalFonts.php',
+        'FlexifyBlocks\\Core\\SupportSvg' => __DIR__ . '/../..' . '/app/Core/SupportSvg.php',
+        'FlexifyBlocks\\RestApi\\RestApi' => __DIR__ . '/../..' . '/app/RestApi/RestApi.php',
+        'FlexifyBlocks\\Traits\\Singleton' => __DIR__ . '/../..' . '/app/Traits/Singleton.php',
+        'FlexifyBlocks\\Utils\\Helper' => __DIR__ . '/../..' . '/app/Utils/Helper.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

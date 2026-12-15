@@ -305,6 +305,11 @@ if ( ! class_exists( 'DynamicTextResolver' ) ) :
 		}
 
 		private static function tag_author_info_n_meta( array $config, WP_Post $post, array $ctx ) {
+			if ( AuthorFieldAccess::restricted( $config )
+				&& ( ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || is_preview() || wp_doing_ajax() )
+				&& ! AuthorFieldAccess::can_configure() ) {
+				return '';
+			}
 			$type      = isset( $config['authorMetaType'] ) ? $config['authorMetaType'] : 'description';
 			$author_id = (int) $post->post_author;
 

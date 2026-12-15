@@ -8,8 +8,9 @@ class BlockStyleManager {
 
     use Singleton;
 
-    /** Maximum CSS accepted by the compilation endpoint (1 MiB). */
+    /** Maximum CSS per document (1.5 MiB). */
     private const MAX_CSS_BYTES = 1572864;
+    private const CSS_SIZE_ERROR = 'CSS content cannot exceed 1.5 MiB.';
     /** Maximum documents accepted by one batch request. */
     private const MAX_BATCH_DOCUMENTS = 25;
     /** Maximum combined CSS accepted by one batch request (4 MiB). */
@@ -23,6 +24,7 @@ class BlockStyleManager {
     ];
 
     protected function __construct(...$args) {
+        add_filter( 'wp_insert_post_data', [ BlockCssAccess::class, 'protect_custom_css' ], 10, 2 );
         add_action( 'wp_enqueue_scripts', [ self::class, 'enqueue_compiled_styles' ] );
         add_action( 'admin_init', [ self::class, 'clean_legacy_protected_stylesheets' ] );
         add_filter( 'wp_headers', [ self::class, 'prevent_caching_password_views' ] );
@@ -62,7 +64,7 @@ class BlockStyleManager {
         }
 
         if ( strlen( $css ) > self::MAX_CSS_BYTES ) {
-            return new \WP_Error( 'css_too_large', 'CSS content cannot exceed 1 MiB.', [ 'status' => 413 ] );
+            return new \WP_Error( 'css_too_large', self::CSS_SIZE_ERROR, [ 'status' => 413 ] );
         }
 
         if ( ! self::compile_post_styles( $post_id, $css ) ) {
@@ -147,7 +149,7 @@ class BlockStyleManager {
 
         if ( strlen( $document['css'] ) > self::MAX_CSS_BYTES ) {
             $result['code']    = 'css_too_large';
-            $result['message'] = 'CSS content cannot exceed 1 MiB.';
+            $result['message'] = self::CSS_SIZE_ERROR;
             return $result;
         }
 
@@ -242,16 +244,21 @@ class BlockStyleManager {
         if ( ! self::is_safe_inline_css( $all_css ) ) {
             return self::fail_style_save( 'CSS must not contain a closing style tag.', 'invalid_css' );
         }
-        $compiled_css = self::minify_css( $all_css );
-        if ( ! self::is_safe_inline_css( $compiled_css ) ) {
-            return self::fail_style_save( 'CSS must not contain a closing style tag.', 'invalid_css' );
-        }
+        $compiled_css = trim( $all_css );
 
         $meta_exists  = metadata_exists( 'post', $post_id, '_optimized_block_styles' );
         $current_data = get_post_meta( $post_id, '_optimized_block_styles', true );
         $current_css  = is_array( $current_data ) && isset( $current_data['compiled_css'] ) && is_string( $current_data['compiled_css'] )
             ? $current_data['compiled_css']
             : null;
+
+        // Both REST paths have already checked document permissions.
+        if ( ! BlockCssAccess::can_edit()
+            && ! BlockCssAccess::allows( $post, $compiled_css, (string) $current_css ) ) {
+            $reason = __( 'You do not have permission to change custom CSS. The previous stylesheet was preserved.', 'flexify-blocks' );
+            self::$last_save_error = new \WP_Error( 'rest_forbidden', $reason, [ 'status' => 403, 'reason' => $reason ] );
+            return false;
+        }
 
         if ( ! $meta_exists || $current_css !== $compiled_css ) {
             update_post_meta( $post_id, '_optimized_block_styles', wp_slash( [ 'compiled_css' => $compiled_css ] ) );
@@ -528,32 +535,32 @@ class BlockStyleManager {
                 continue;
             }
 
+            $compiled_data = get_post_meta( $post_id, '_optimized_block_styles', true );
+            $css = $compiled_data['compiled_css'] ?? null;
             $is_public = self::can_publish_document_styles( $post );
             $filename  = $is_public ? self::get_styles_filename_for_post( $post ) : false;
             if ( $locations && $filename ) {
                 $file_path = trailingslashit( $locations['basedir'] ) . $filename;
-                if ( is_file( $file_path ) ) {
+                // Older documents can have only a file. When metadata exists, it wins
+                // even if a failed or concurrent write left different bytes on disk.
+                if ( is_file( $file_path ) && ( null === $css || ( is_string( $css ) && '' !== $css && @file_get_contents( $file_path ) === $css ) ) ) {
                     // Files written by older versions may still have the
                     // 0600 mode assigned by tempnam(), which prevents the web
                     // server from reading them as static assets.
                     if ( self::set_css_file_permissions( $file_path ) ) {
-                        $modified = @filemtime( $file_path );
+                        $version = is_string( $css ) ? hash( 'sha256', $css ) : @filemtime( $file_path );
                         wp_enqueue_style(
                             'flexify-blocks-document-' . $post_id,
                             trailingslashit( $locations['baseurl'] ) . $filename,
                             [],
-                            false !== $modified ? (string) $modified : ( defined( 'FLBL_VERSION' ) ? FLBL_VERSION : null )
+                            (string) $version
                         );
                         continue;
                     }
                 }
             }
 
-            $compiled_data = get_post_meta( $post_id, '_optimized_block_styles', true );
-            $css           = is_array( $compiled_data ) && isset( $compiled_data['compiled_css'] ) && is_string( $compiled_data['compiled_css'] )
-                ? $compiled_data['compiled_css']
-                : '';
-            if ( '' !== $css && self::is_safe_inline_css( $css ) ) {
+            if ( is_string( $css ) && '' !== $css && self::is_safe_inline_css( $css ) ) {
                 $handle = 'flexify-blocks-document-' . $post_id . '-inline';
                 wp_register_style( $handle, false, [], defined( 'FLBL_VERSION' ) ? FLBL_VERSION : null );
                 wp_enqueue_style( $handle );
@@ -778,12 +785,12 @@ class BlockStyleManager {
     }
 
     /**
-     * Compact generated CSS.
+     * Recreate the legacy representation when checking previously saved custom CSS.
      *
      * @param string $css CSS text.
      * @return string
      */
-    private static function minify_css( $css ) {
+    public static function minify_css( $css ) {
         $css = preg_replace( '!/\*[^*]*\*+([^/][^*]*\*+)*/!', '', $css );
         $css = str_replace( [ "\r\n", "\r", "\n", "\t" ], '', $css );
         $css = preg_replace( '/\s+/', ' ', $css );

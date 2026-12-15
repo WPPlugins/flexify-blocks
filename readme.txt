@@ -4,7 +4,7 @@ Tags: block editor, blocks, gutenberg blocks, dynamic content, wordpress blocks
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -78,6 +78,9 @@ Yes. Flexify Blocks adds blocks to the standard WordPress Block Editor. The fina
 = Can I adjust blocks for mobile and tablet? =
 Supported layout, spacing, and typography controls include desktop, tablet, and mobile values. You can also hide a block on selected device sizes.
 
+= Who can edit Custom CSS? =
+Go to Flexify Blocks > Settings > Editor Toolkit > Custom CSS access. The default setting, **WordPress CSS permissions**, requires the `edit_css` capability. Choose **Administrators only** to also require `manage_options`. Reload any open editors after changing this setting. Existing styles stay active, and users without Custom CSS access can still use the regular styling controls.
+
 = What dynamic content can I display? =
 Selected blocks can display values from the current post, such as its title, excerpt, category or tag, date, time, author information, and featured image details. Dynamic images can use the current post's featured image or the author's profile image. Selecting a different post as the source is not available in this release.
 
@@ -100,6 +103,13 @@ Yes, we provide support through WordPress.org forums for free version users.
 
 
 == Changelog ==
+
+= 1.2.5 =
+* Security - Only users with permission to edit CSS can add or change custom CSS in blocks and improve Security checks.
+* Security - Require permission to list users before adding or changing dynamic author email and custom author fields in Text, Heading and Button blocks.
+* Security - Check post access in Advanced Query Loop previews and limit custom field suggestions to permitted post types and visible field names.
+* Fix - Support media query ranges such as `(width <= 767px)` in Custom CSS.
+* Improve - Load the dashboard fonts from the plugin's own files.
 
 = 1.2.4 =
 * New - Add Marquee and Marquee Item for scrolling content with adjustable speed, spacing, and a pause button.

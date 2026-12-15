@@ -24,7 +24,7 @@ final class Fragment {
 		$header = isset( $_SERVER['HTTP_X_FLBL_FRAGMENT'] )
 			? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FLBL_FRAGMENT'] ) )
 			: '';
-		return ctype_digit( $header ) ? (int) $header : 0;
+		return preg_match( '/^[0-9]+$/D', $header ) ? (int) $header : 0;
 	}
 
 	/** Is this request asking for the fragment of the loop with this id? Only ever true on the front end. */

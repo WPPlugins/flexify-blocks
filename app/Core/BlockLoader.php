@@ -3,6 +3,7 @@
 namespace FlexifyBlocks\Core;
 use FlexifyBlocks\Traits\Singleton;
 use FlexifyBlocks\Config\BlockList;
+use FlexifyBlocks\Blocks\DynamicContent\AuthorFieldAccess;
 use FlexifyBlocks\Admin\BlockSettings;
 use FlexifyBlocks\Breakpoints\BreakPointsManager;
 use FlexifyBlocks\Breakpoints\Module as BreakpointsModule;
@@ -19,6 +20,7 @@ final class BlockLoader {
 	 * @since  1.0.0
 	 */
 	public function __construct() {
+        AuthorFieldAccess::register();
 
         /** Register Block Categories*/
         if (version_compare(get_bloginfo('version'), '5.8', '>=')) {
@@ -39,6 +41,8 @@ final class BlockLoader {
             wp_localize_script( 'flexify-editor', 'flexifyBlocksData', [
                 'faIconsUrl' => FLBL_URL . 'assets/data/fa-icons.json',
                 'fontPresets' => LocalFonts::options(),
+                'canConfigureAuthorFields' => AuthorFieldAccess::can_configure(),
+                'canEditCss' => BlockCssAccess::can_edit(),
                 'dynamicImagePlaceholderUrl' => FLBL_URL . 'assets/images/placeholder.webp',
             ] );
             wp_enqueue_style(

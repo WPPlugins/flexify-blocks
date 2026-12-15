@@ -24,14 +24,23 @@ class SupportSvg {
 	use Singleton;
 
 	/** Largest file we'll even try to parse. Matches the limit on the JS side. */
-	private const MAX_BYTES = 100000;
+	private const MAX_BYTES     = 100000;
 	private const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
+	// bin/build-fa-icons.js order and the reordered attributes from WordPress KSES.
+	private const ICON_BOX     = 'view[Bb]ox="0 0 ([1-9][0-9]{0,4}) ([1-9][0-9]{0,4})"';
+	private const ICON_PATTERN = '~\A<svg (?|'
+		. 'xmlns="http://www\.w3\.org/2000/svg" ' . self::ICON_BOX . ' fill="currentColor"'
+		. '|fill="currentColor" ' . self::ICON_BOX . ' xmlns="http://www\.w3\.org/2000/svg"'
+		. ')><path d="(M[0-9MmZzLlHhVvCcSsQqTtAaEe., +\-]+)"(?: ?/>|></path>)</svg>\z~';
+
 	public function __construct() {
-		add_filter( 'upload_mimes', array( $this, 'allowSvgMimeType' ) );
+		if ( class_exists( 'DOMDocument' ) ) {
+			add_filter( 'upload_mimes', array( $this, 'allowSvgMimeType' ) );
+		}
+		add_filter( 'wp_kses_allowed_html', array( $this, 'allowSvgInPosts' ), 10, 2 );
 		add_filter( 'wp_check_filetype_and_ext', array( $this, 'trustSvgExtension' ), 10, 4 );
 		add_filter( 'wp_prepare_attachment_for_js', array( $this, 'fixSvgThumbnail' ) );
-		add_filter( 'wp_kses_allowed_html', array( $this, 'allowSvgInPosts' ), 10, 2 );
 
 		add_filter( 'wp_upload_bits', array( $this, 'rejectRawSvgUpload' ) );
 		add_filter( 'wp_handle_upload_prefilter', array( $this, 'validateSvgUpload' ) );
@@ -135,6 +144,10 @@ class SupportSvg {
 	 * @return string|\WP_Error
 	 */
 	private function sanitize( string $svg ) {
+		if ( ! class_exists( 'DOMDocument' ) ) {
+			return new \WP_Error( 'svg_dom_missing', __( 'SVG validation requires the PHP DOM extension. Ask your hosting provider to enable it.', 'flexify-blocks' ) );
+		}
+
 		if ( '' === trim( $svg ) ) {
 			return new \WP_Error( 'svg_empty', __( 'Unable to read SVG file.', 'flexify-blocks' ) );
 		}
@@ -189,13 +202,32 @@ class SupportSvg {
 	 * Sanitize one SVG value for block output. Invalid values render as empty.
 	 */
 	public function sanitizeIconMarkup( $svg ): string {
-		if ( ! is_string( $svg ) ) {
+		if ( ! is_string( $svg ) || '' === $svg || strlen( $svg ) > self::MAX_BYTES ) {
 			return '';
 		}
 
-		$clean = $this->sanitize( $svg );
+		// Use only the dimensions and path data, never the supplied markup or source label.
+		if ( preg_match( self::ICON_PATTERN, $svg, $parts ) ) {
+			return sprintf(
+				'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" fill="currentColor"><path d="%s"/></svg>',
+				$parts[1],
+				$parts[2],
+				esc_attr( $parts[3] )
+			);
+		}
+
+		if ( ! class_exists( 'DOMDocument' ) ) {
+			return '';
+		}
+
+		// Reuse parsed icons in loops. Keep uploads and output filters independent.
+		static $parsed = array();
+		$clean = $parsed[ $svg ] ?? $this->sanitize( $svg );
 		if ( is_wp_error( $clean ) ) {
 			return '';
+		}
+		if ( count( $parsed ) < 8 && strlen( $svg ) <= 4096 ) {
+			$parsed[ $svg ] = $clean;
 		}
 
 		// KSES has its own CSS property list. Extend it only during this SVG
@@ -451,6 +483,22 @@ class SupportSvg {
 	public function allowSvgInPosts( array $tags, string $context ): array {
 		if ( 'post' !== $context ) {
 			return $tags;
+		}
+
+		// Preserve the catalog and default slider strokes through KSES on post saves.
+		if ( ! class_exists( 'DOMDocument' ) ) {
+			return $tags + array(
+				'svg'  => array(
+					'xmlns'           => array( 'values' => array( self::SVG_NAMESPACE ) ),
+					'viewbox'         => true,
+					'fill'            => array( 'values' => array( 'currentcolor', 'none' ) ),
+					'stroke'          => array( 'values' => array( 'currentcolor' ) ),
+					'stroke-width'    => array( 'values' => array( '2.4' ) ),
+					'stroke-linecap'  => array( 'values' => array( 'round' ) ),
+					'stroke-linejoin' => array( 'values' => array( 'round' ) ),
+				),
+				'path' => array( 'd' => true ),
+			);
 		}
 
 		// Replace SVG tag entries so other global filters cannot add unchecked

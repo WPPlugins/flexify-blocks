@@ -36,8 +36,14 @@ final class RestController {
 						'minimum' => 1,
 					),
 					'context' => array(
-						'type'    => 'object',
-						'default' => array(),
+						'type'       => 'object',
+						'default'    => array(),
+						'properties' => array(
+							'postId' => array(
+								'type'    => array( 'integer', 'null' ),
+								'minimum' => 0,
+							),
+						),
 					),
 				),
 			)
@@ -174,11 +180,20 @@ final class RestController {
 		$page = max( 1, (int) $request->get_param( 'page' ) );
 		$c    = (array) $request->get_param( 'context' );
 
-		$post_id = isset( $c['postId'] ) ? absint( $c['postId'] ) : 0;
-		$ctx     = array(
+		// Templates can have no post context. Other non-public contexts require edit access.
+		$post_id = (int) ( $c['postId'] ?? 0 );
+		if ( $post_id ) {
+			$post   = get_post( $post_id );
+			$public = $post && is_post_publicly_viewable( $post ) && ! post_password_required( $post );
+			if ( ! $post || ! current_user_can( 'read_post', $post_id ) || ( ! $public && ! current_user_can( 'edit_post', $post_id ) ) ) {
+				return new \WP_Error( 'rest_forbidden', __( 'You cannot use this post for a query preview.', 'flexify-blocks' ), array( 'status' => 403 ) );
+			}
+		}
+
+		$ctx = array(
 			'page'              => $page,
 			'post_id'           => $post_id,
-			'author_id'         => $post_id ? (int) get_post_field( 'post_author', $post_id ) : 0,
+			'author_id'         => $post_id ? (int) $post->post_author : 0,
 			'get'               => array(), // Visitor URL params do not exist in the editor.
 			'displayed'         => array(),
 			'need_total'        => true,
@@ -213,42 +228,59 @@ final class RestController {
 	}
 
 	public static function meta_keys( \WP_REST_Request $request ) {
-		global $wpdb;
-
-		$types = array_values( array_filter( array_map( 'sanitize_key', (array) $request->get_param( 'post_type' ) ), 'post_type_exists' ) );
-		if ( ! $types ) {
-			return rest_ensure_response( array() );
-		}
 		$search = sanitize_text_field( (string) $request->get_param( 'search' ) );
+		$keys   = array();
+		foreach ( array_unique( array_map( 'sanitize_key', (array) $request->get_param( 'post_type' ) ) ) as $type ) {
+			if ( ! QueryBuilder::is_queryable_post_type( $type ) || ! current_user_can( get_post_type_object( $type )->cap->edit_posts ) ) {
+				continue;
+			}
 
-		$cache_key = 'flbl_meta_' . md5( wp_json_encode( array( $types, $search ) ) );
-		$cached    = get_transient( $cache_key );
-		if ( is_array( $cached ) ) {
-			return rest_ensure_response( $cached );
-		}
-
-		$keys = array();
-
-		// Registered meta first (works with ACF / Meta Box / register_post_meta).
-		foreach ( $types as $type ) {
-			foreach ( array_keys( get_registered_meta_keys( 'post', $type ) ) as $key ) {
+			$registered = array_keys( get_registered_meta_keys( 'post', $type ) );
+			foreach ( array_merge( $registered, self::stored_keys( $type, $search ) ) as $key ) {
 				$keys[ $key ] = true;
 			}
 		}
 
-		// Then keys that really exist in the database (non-protected only, capped).
-		foreach ( $types as $type ) {
+		// Apply visibility filters for the current user even on cache hits.
+		$out = array();
+		foreach ( array_keys( $keys ) as $key ) {
+			$key = (string) $key;
+			if ( '' !== $search && false === stripos( $key, $search ) ) {
+				continue;
+			}
+			if ( '' !== $key && QueryBuilder::meta_key( $key ) === $key ) {
+				$out[] = $key;
+			}
+		}
+		sort( $out, SORT_NATURAL | SORT_FLAG_CASE );
+		return rest_ensure_response( array_slice( $out, 0, 80 ) );
+	}
+
+	/**
+	 * Cache public database candidates independently of user-specific visibility.
+	 *
+	 * @param string $type   Authorized post type.
+	 * @param string $search Optional key search.
+	 */
+	private static function stored_keys( string $type, string $search ): array {
+		global $wpdb;
+
+		$cache_key   = 'flbl_meta_public_' . md5( wp_json_encode( array( $type, $search ) ) );
+		$stored_keys = get_transient( $cache_key );
+		if ( ! is_array( $stored_keys ) ) {
 			// An empty search uses '%' so the prepared query can keep one static SQL string.
-			$stored_keys  = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$stored_keys = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->prepare(
-					'SELECT DISTINCT pm.meta_key
+					"SELECT DISTINCT pm.meta_key
 					FROM %i pm
 					INNER JOIN %i p ON p.ID = pm.post_id
 					WHERE p.post_type = %s
+					AND p.post_status = 'publish'
+					AND p.post_password = ''
 					AND pm.meta_key NOT LIKE %s
 					AND pm.meta_key LIKE %s
 					ORDER BY pm.meta_key ASC
-					LIMIT 80',
+					LIMIT 80",
 					array(
 						$wpdb->postmeta,
 						$wpdb->posts,
@@ -258,25 +290,8 @@ final class RestController {
 					)
 				)
 			);
-			foreach ( (array) $stored_keys as $key ) {
-				$keys[ $key ] = true;
-			}
+			set_transient( $cache_key, $stored_keys, 5 * MINUTE_IN_SECONDS );
 		}
-
-		$out = array();
-		foreach ( array_keys( $keys ) as $key ) {
-			$key = (string) $key;
-			if ( '' !== $search && false === stripos( $key, $search ) ) {
-				continue;
-			}
-			if ( '' !== QueryBuilder::meta_key( $key ) ) { // Drops protected keys unless allowed by filter.
-				$out[] = $key;
-			}
-		}
-		sort( $out, SORT_NATURAL | SORT_FLAG_CASE );
-		$out = array_slice( $out, 0, 80 );
-
-		set_transient( $cache_key, $out, 5 * MINUTE_IN_SECONDS );
-		return rest_ensure_response( $out );
+		return (array) $stored_keys;
 	}
 }

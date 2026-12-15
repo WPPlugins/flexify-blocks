@@ -7,6 +7,7 @@ use FlexifyBlocks\Utils\Helper;
 use FlexifyBlocks\Config\BlockList;
 use FlexifyBlocks\Admin\BlockSettings;
 use FlexifyBlocks\Core\LocalFonts;
+use FlexifyBlocks\Core\BlockCssAccess;
 use FlexifyBlocks\Traits\Singleton;
 
 // Exit if accessed directly
@@ -70,6 +71,7 @@ class Admin {
         add_action( 'wp_ajax_flbl_save_blocks', [ $this, 'flbl_save_blocks' ] );
         add_action( 'wp_ajax_flbl_save_breakpoints_manager', [ $this, 'save_breakpoints_manager_setting' ] );
         add_action( 'wp_ajax_flbl_save_local_fonts', [ LocalFonts::class, 'save' ] );
+        add_action( 'wp_ajax_flbl_save_custom_css_access', [ BlockCssAccess::class, 'save_access' ] );
         add_action( 'wp_ajax_flbl_save_container_default', [ \FlexifyBlocks\Core\ContainerDefaults::class, 'save' ] );
         add_action( 'wp_ajax_flbl_get_plugin_changelog', [ $this, 'get_plugin_changelog' ] );
         add_filter( 'wp_redirect', function ( $location ) {
@@ -387,6 +389,7 @@ class Admin {
 			'breakpointsManagerEnabled' => \FlexifyBlocks\Breakpoints\Module::is_enabled(),
 			'localFontsSupported' => LocalFonts::supported(),
 			'localFontsEnabled' => LocalFonts::enabled(),
+			'customCssAccess' => BlockCssAccess::access(),
 			'fontLibrary' => LocalFonts::management_screen(),
 			'localFontsMinimumVersion' => LocalFonts::MINIMUM_WP_VERSION,
 			'classicThemeFontLibraryMinimumVersion' => ! wp_is_block_theme() && version_compare( $wp_version, LocalFonts::CLASSIC_THEME_LIBRARY_WP_VERSION, '<' )
@@ -416,10 +419,16 @@ class Admin {
         
         // Enqueue CSS
         if ( file_exists( FLBL_DIR . 'build/admin.css' ) ) {
+            wp_register_style(
+                'flexify-blocks-admin-fonts',
+                FLBL_URL . 'assets/fonts/admin/fonts.css',
+                array(),
+                $asset['version']
+            );
             wp_enqueue_style(
                 'flexify-blocks-admin',
                 FLBL_URL . 'build/admin.css',
-                array( 'wp-components' ),
+                array( 'wp-components', 'flexify-blocks-admin-fonts' ),
                 $asset['version']
             );
         }

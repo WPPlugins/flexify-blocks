@@ -4,6 +4,7 @@ namespace FlexifyBlocks\Core;
 use FlexifyBlocks\Traits\Singleton;
 use FlexifyBlocks\Config\BlockList;
 use FlexifyBlocks\Blocks\DynamicContent\AuthorFieldAccess;
+use FlexifyBlocks\Blocks\Forms\FormStyler;
 use FlexifyBlocks\Admin\BlockSettings;
 use FlexifyBlocks\Breakpoints\BreakPointsManager;
 use FlexifyBlocks\Breakpoints\Module as BreakpointsModule;
@@ -32,13 +33,13 @@ final class BlockLoader {
         /**regidter block scripts*/
         add_action( 'enqueue_block_editor_assets', function(){
             wp_enqueue_script(
-                'flexify-editor',
+                'flexify-blocks-editor',
                 FLBL_URL . 'build/editor.js',
                 ['wp-blocks', 'wp-block-editor', 'wp-editor', 'wp-element', 'wp-data', 'wp-core-data', 'wp-dom-ready', 'wp-api-fetch'],
                 filemtime( FLBL_DIR . 'build/editor.js' ),
                 true // Load script in the footer.
             );
-            wp_localize_script( 'flexify-editor', 'flexifyBlocksData', [
+            wp_localize_script( 'flexify-blocks-editor', 'flexifyBlocksData', [
                 'faIconsUrl' => FLBL_URL . 'assets/data/fa-icons.json',
                 'fontPresets' => LocalFonts::options(),
                 'canConfigureAuthorFields' => AuthorFieldAccess::can_configure(),
@@ -46,7 +47,7 @@ final class BlockLoader {
                 'dynamicImagePlaceholderUrl' => FLBL_URL . 'assets/images/placeholder.webp',
             ] );
             wp_enqueue_style(
-                'flexify-editor',
+                'flexify-blocks-editor',
                 FLBL_URL . 'build/editor.css',
                 array(), 
                 FLBL_VERSION
@@ -55,7 +56,7 @@ final class BlockLoader {
 
         add_action( 'init', function(){
             wp_enqueue_style(
-                'flexify-style',
+                'flexify-blocks-style',
                 FLBL_URL .('assets/css/style.css'),
                 array(), 
                 FLBL_VERSION
@@ -105,6 +106,9 @@ final class BlockLoader {
 			$registered = register_block_type( $blocks_dir );
 			if ( ! $registered ) {
 				continue;
+			}
+			if ( in_array( $slug, [ 'contact-form-7', 'fluent-form' ], true ) && ! empty( $registered->editor_script_handles[0] ) ) {
+				FormStyler::register_editor( $slug, $registered->editor_script_handles[0] );
 			}
 			if ( 'container' === $slug && ! empty( $registered->editor_script_handles[0] ) ) {
 				$handle = $registered->editor_script_handles[0];

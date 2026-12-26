@@ -683,7 +683,7 @@ class BlockStyleManager {
 
         // Use tempnam() here because wp_tempnam() lives in an admin include
         // that is not guaranteed to be loaded for front-end REST requests.
-        $temporary_file = @tempnam( $directory, 'flexify-' );
+        $temporary_file = @tempnam( $directory, 'flbl-' );
         $temporary_directory = $temporary_file ? untrailingslashit( wp_normalize_path( dirname( $temporary_file ) ) ) : '';
         $expected_directory  = untrailingslashit( wp_normalize_path( $directory ) );
         $same_directory      = DIRECTORY_SEPARATOR === '\\'

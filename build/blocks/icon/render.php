@@ -88,7 +88,10 @@ if ( ! empty( $attributes['visiblityMobile'] ) ) {
 	$flbl_wrapper_classes[] = 'hide-in-mobile';
 }
 
-if ( false !== strpos( $flbl_inner_content, 'flexify-icon-feature__icon-placeholder' ) ) {
+if (
+	false !== strpos( $flbl_inner_content, 'flbl-icon-feature__icon-placeholder' ) ||
+	false !== strpos( $flbl_inner_content, 'flexify-icon-feature__icon-placeholder' )
+) {
 	$flbl_wrapper_classes[] = 'no-flbl-icon';
 }
 

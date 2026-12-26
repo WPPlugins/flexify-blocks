@@ -1,0 +1,64 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "flexify-blocks/fluent-form",
+  "title": "Fluent Forms Styler",
+  "category": "flexify-blocks",
+  "description": "Display a Fluent Forms form and customize its fields, choices, sections, and messages across screen sizes.",
+  "textdomain": "flexify-blocks",
+  "keywords": [
+    "fluentform",
+    "contact form",
+    "flexify"
+  ],
+  "attributes": {
+    "blockID": {
+      "type": "string",
+      "default": ""
+    },
+    "formId": {
+      "type": "integer",
+      "default": 0
+    },
+    "showLabels": {
+      "type": "boolean",
+      "default": true
+    },
+    "showPlaceholder": {
+      "type": "boolean",
+      "default": true
+    },
+    "showErrorMessage": {
+      "type": "boolean",
+      "default": true
+    },
+    "cssId": {
+      "type": "string"
+    },
+    "cssClasses": {
+      "type": "string"
+    },
+    "backgroundOverlay": {
+      "type": "boolean"
+    },
+    "visiblityDesktop": {
+      "type": "boolean"
+    },
+    "visiblityTablet": {
+      "type": "boolean"
+    },
+    "visiblityMobile": {
+      "type": "boolean"
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php"
+}

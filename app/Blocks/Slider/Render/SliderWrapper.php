@@ -20,7 +20,7 @@ final class SliderWrapper {
 		$labels = Labels::all();
 		$html->set_attribute( 'tabindex', '0' );
 		$html->set_attribute( 'aria-label', $labels['sliderWrapper'] );
-		$marker = '<flexify-slider-runtime class="flbl-slider-sr-only" data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '"></flexify-slider-runtime>';
+		$marker = '<flbl-slider-runtime class="flbl-slider-sr-only" data-labels="' . esc_attr( wp_json_encode( $labels ) ) . '"></flbl-slider-runtime>';
 		$count = 0;
 		foreach ( $block['innerBlocks'] as $item ) {
 			if ( 'flexify-blocks/slider-item' === $item['blockName'] ) {

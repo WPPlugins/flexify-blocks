@@ -4,7 +4,6 @@
   "name": "flexify-blocks/slider-next",
   "title": "Next Button",
   "category": "flexify-blocks",
-  "icon": "arrow-right-alt2",
   "description": "Moves to the next group of slides.",
   "textdomain": "flexify-blocks",
   "attributes": {

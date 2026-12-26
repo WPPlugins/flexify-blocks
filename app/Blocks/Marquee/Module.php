@@ -7,7 +7,7 @@ final class Module {
 	/** Advanced also needs the item when Simple is disabled in the dashboard. */
 	public static function register_shared(): bool {
 		foreach ( [ 'engine', 'editor' ] as $name ) {
-			$handle = 'flexify-marquee-' . $name;
+			$handle = 'flexify-blocks-marquee-' . $name;
 			if ( wp_script_is( $handle, 'registered' ) ) {
 				continue;
 			}

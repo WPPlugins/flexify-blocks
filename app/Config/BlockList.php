@@ -197,6 +197,30 @@ class BlockList {
                 'docs'     => '',
                 'demo'     => '',
             ],
+            'contact-form-7' => [
+                'title'    => 'Contact Form 7 Styler',
+                'category' => 'form',
+                'package'  => 'free',
+                'icon'     => FLBL_URL . 'assets/icons/contact-form-7.svg',
+                'badge'    => 'free',
+                'enabled'  => true,
+                'complete' => true,
+                'child'    => false,
+                'docs'     => '',
+                'demo'     => '',
+            ],
+            'fluent-form' => [
+                'title'    => 'Fluent Forms Styler',
+                'category' => 'form',
+                'package'  => 'free',
+                'icon'     => FLBL_URL . 'assets/icons/fluent-form.svg',
+                'badge'    => 'free',
+                'enabled'  => true,
+                'complete' => true,
+                'child'    => false,
+                'docs'     => '',
+                'demo'     => '',
+            ],
 
         ];
 
@@ -218,12 +242,36 @@ class BlockList {
      */
     public function previews(): array {
         return [
+            'advanced-grid' => [
+                'title'    => __( 'Advanced Grid', 'flexify-blocks' ),
+                'category' => 'layout',
+                'package'  => 'pro',
+                'badge'    => 'pro',
+                'icon'     => FLBL_URL . 'assets/icons/advanced-grid.svg',
+                'complete' => true,
+            ],
+            'mega-menu' => [
+                'title'    => __( 'Mega Menu', 'flexify-blocks' ),
+                'category' => 'navigation',
+                'package'  => 'pro',
+                'badge'    => 'pro',
+                'icon'     => FLBL_URL . 'assets/icons/mega-menu.svg',
+                'complete' => true,
+            ],
             'marquee' => [
                 'title'    => __( 'Advanced Marquee', 'flexify-blocks' ),
                 'category' => 'content',
                 'package'  => 'pro',
                 'badge'    => 'pro',
                 'icon'     => FLBL_URL . 'assets/icons/advanced-marquee.svg',
+                'complete' => true,
+            ],
+            'hotspot' => [
+                'title'    => __( 'Image Hotspot', 'flexify-blocks' ),
+                'category' => 'content',
+                'package'  => 'pro',
+                'badge'    => 'pro',
+                'icon'     => FLBL_URL . 'assets/icons/hotspot.svg',
                 'complete' => true,
             ],
         ];

@@ -4,7 +4,6 @@
   "name": "flexify-blocks/slider-previous",
   "title": "Previous Button",
   "category": "flexify-blocks",
-  "icon": "arrow-left-alt2",
   "description": "Moves to the previous group of slides.",
   "textdomain": "flexify-blocks",
   "attributes": {

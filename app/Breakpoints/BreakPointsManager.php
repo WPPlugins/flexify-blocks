@@ -283,14 +283,14 @@ final class BreakPointsManager {
 				'version'      => FLBL_VERSION,
 			);
 
-		wp_enqueue_style( 'flexify-bp-editor', FLBL_URL . 'build/breakpoints/index.css', array( 'wp-components' ), $asset['version'] );
+		wp_enqueue_style( 'flexify-blocks-bp-editor', FLBL_URL . 'build/breakpoints/index.css', array( 'wp-components' ), $asset['version'] );
 		wp_enqueue_script(
-			'flexify-bp-editor',
+			'flexify-blocks-bp-editor',
 			FLBL_URL . 'build/breakpoints/index.js',
 			$asset['dependencies'],
 			$asset['version'],
 			true
 		);
-		wp_set_script_translations( 'flexify-bp-editor', 'flexify-blocks' );
+		wp_set_script_translations( 'flexify-blocks-bp-editor', 'flexify-blocks' );
 	}
 }

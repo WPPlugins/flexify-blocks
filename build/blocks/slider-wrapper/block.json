@@ -4,7 +4,6 @@
   "name": "flexify-blocks/slider-wrapper",
   "title": "Slider Wrapper",
   "category": "flexify-blocks",
-  "icon": "screenoptions",
   "description": "Holds this slider’s ordered items. Move it into a layout block to change the composition.",
   "textdomain": "flexify-blocks",
   "supports": {

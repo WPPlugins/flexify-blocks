@@ -4,7 +4,6 @@
   "name": "flexify-blocks/slider-progress",
   "title": "Slider Progressbar",
   "category": "flexify-blocks",
-  "icon": "minus",
   "description": "Tracks the slider’s position during swipes and transitions.",
   "textdomain": "flexify-blocks",
   "attributes": {

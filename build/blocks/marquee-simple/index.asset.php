@@ -1,1 +1,1 @@
-<?php return array('dependencies' => array('flexify-marquee-editor', 'react', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-compose', 'wp-core-data', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n', 'wp-primitives'), 'version' => 'c4b46056d0d787de5d0e');
+<?php return array('dependencies' => array('flexify-blocks-marquee-editor', 'react', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-compose', 'wp-core-data', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n', 'wp-primitives'), 'version' => 'baa3859ccd202fec2ac6');

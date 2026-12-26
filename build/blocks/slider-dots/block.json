@@ -4,7 +4,6 @@
   "name": "flexify-blocks/slider-dots",
   "title": "Slider Dots",
   "category": "flexify-blocks",
-  "icon": "ellipsis",
   "description": "Clickable dots for navigating slide pages.",
   "textdomain": "flexify-blocks",
   "attributes": {

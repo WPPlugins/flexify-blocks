@@ -4,7 +4,6 @@
   "name": "flexify-blocks/slider-scrollbar",
   "title": "Slider Scrollbar",
   "category": "flexify-blocks",
-  "icon": "minus",
   "description": "A draggable track for navigating the nearest Advanced Slider. One per slider.",
   "textdomain": "flexify-blocks",
   "attributes": {

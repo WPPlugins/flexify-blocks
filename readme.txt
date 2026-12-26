@@ -4,7 +4,7 @@ Tags: block editor, blocks, gutenberg blocks, dynamic content, wordpress blocks
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -24,11 +24,13 @@ Use the Container block to organize core WordPress blocks and Flexify Blocks in 
 
 Use the Offcanvas block to add a drawer panel on the left, right, top, or bottom. Set a responsive offset, choose an icon or text trigger, and configure the overlay and page scrolling. The close button also has responsive size and position controls.
 
+Use Contact Form 7 Styler or Fluent Forms Styler to add an existing form and style its fields, submit button, and validation messages in the editor. Each styler requires its corresponding form plugin to be active.
+
 Adjust layout and appearance from the block settings. Depending on the block, controls include responsive widths and spacing, alignment, typography, backgrounds, hover styles, overlays, borders, shadows, and visibility by device. An optional Custom CSS panel is available for users who want to write CSS.
 
 Selected blocks can display dynamic values from the current post, including its title, excerpt, category or tag, date, time, author information, and featured image details. The Image block can also use the current post's featured image or the author's profile image. Dynamic links can use the current post or author URL.
 
-No additional WordPress plugin is required. Insert Flexify Blocks from the Block Editor inserter and configure each block in its settings sidebar.
+Insert Flexify Blocks from the Block Editor inserter and configure each block in its settings sidebar.
 
 == Features ==
 
@@ -44,6 +46,7 @@ No additional WordPress plugin is required. Insert Flexify Blocks from the Block
 * Buttons: Set button text, link behavior, and icon placement. Button text and links can use supported dynamic values.
 * Icons: Group Icon blocks in an Icons block. Choose a Font Awesome icon or upload or paste an SVG; adjust icon styling and add a link.
 * Offcanvas: Add a drawer panel on the left, right, top, or bottom. Set responsive offsets, configure the overlay and page scroll behavior, and style the close button.
+* Form stylers: Style existing Contact Form 7 and Fluent Forms forms and preview their success and error states in the editor.
 * Responsive controls: Configure supported layout, spacing, and typography settings for desktop, tablet, and mobile. Hide a block on selected device sizes.
 * Styling controls: Use color, gradient, or image backgrounds, hover backgrounds, overlays, borders, border radius, and shadows. Add a CSS ID or class, or enter optional custom CSS.
 * Dynamic content: Use supported current-post and author values in Text, Heading, Button, and Image blocks. Dynamic text supports before, after, and fallback text.
@@ -88,7 +91,7 @@ Selected blocks can display values from the current post, such as its title, exc
 The Icon block is designed to be inserted inside the Icons block. Insert Icons first, then add one or more Icon blocks inside it.
 
 = Does Flexify Blocks require another plugin? =
-No additional WordPress plugin is required for the blocks described here.
+Most blocks work with Flexify Blocks alone. Contact Form 7 Styler requires Contact Form 7, and Fluent Forms Styler requires Fluent Forms. Create a form in the corresponding plugin, then select it in the block settings.
 
 = How do I enable custom breakpoints? =
 Open Flexify Blocks > Settings > Editor Toolkit and turn on Breakpoints Manager. Reload the Block Editor to see its responsive preview controls.
@@ -103,6 +106,9 @@ Yes, we provide support through WordPress.org forums for free version users.
 
 
 == Changelog ==
+
+= 1.2.6 =
+* New - Add Contact Form 7 Styler and Fluent Forms Styler blocks for styling existing forms in the block editor.
 
 = 1.2.5 =
 * Security - Only users with permission to edit CSS can add or change custom CSS in blocks and improve Security checks.

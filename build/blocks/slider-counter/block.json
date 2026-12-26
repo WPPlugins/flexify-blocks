@@ -4,7 +4,6 @@
   "name": "flexify-blocks/slider-counter",
   "title": "Slide Counter",
   "category": "flexify-blocks",
-  "icon": "editor-ol",
   "description": "Shows the active slide number and total slide count.",
   "textdomain": "flexify-blocks",
   "attributes": {

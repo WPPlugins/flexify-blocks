@@ -4,7 +4,6 @@
   "name": "flexify-blocks/slider",
   "title": "Advanced Slider",
   "category": "flexify-blocks",
-  "icon": "images-alt2",
   "description": "Create stunning sliders and carousels with powerful layouts, transitions, animations, and advanced customization controls.",
   "textdomain": "flexify-blocks",
   "attributes": {

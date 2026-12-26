@@ -5,7 +5,6 @@
   "version": "4.4.2",
   "title": "Marquee Item",
   "category": "flexify-blocks",
-  "icon": "align-center",
   "description": "A single marquee item. Add any blocks inside. Works in a Marquee and in an Advanced Marquee track.",
   "parent": [
     "flexify-blocks/marquee",
